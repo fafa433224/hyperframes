@@ -1,6 +1,6 @@
 # Sound effects (SFX)
 
-Named sound effects, produced by the shared audio engine (`scripts/audio.mjs` → `scripts/lib/sfx.mjs`). No account or key is needed:
+Named sound effects, produced by the shared audio engine (`scripts/audio.mjs` → `scripts/lib/sfx.mjs`). For any sound the catalog and bundled library don't carry — and for deterministic, licence-free takes of any cue — synthesize it as code with `/sound-design` (`sfx NAME --out …`: 100+ presets, same cue names, onset honest, mastered to spec). The retrieval routes need no account or key either:
 
 - **Openverse first, per cue.** Each cue is searched on [Openverse](https://openverse.org)'s free audio API (most sound effects come from Freesound). Search-and-download, **not** generation.
 - **The bundled 19-sound library is the fallback** (`assets/sfx/` + `manifest.json`): a cue Openverse has no usable match for, and every cue once Openverse is offline or rate limited, is matched against it and the file copied into the project.

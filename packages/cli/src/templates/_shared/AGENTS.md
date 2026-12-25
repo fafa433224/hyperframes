@@ -18,6 +18,7 @@ MP4.
 - `/style-sampling` — make a new episode on your topic in one of five proven styles (HyperFrames Pro).
 - `/figma` — bring a Figma design, frame, logo or brand into a video.
 - `/slideshow` — a presentation or pitch deck. Output is a navigable deck, not a rendered MP4.
+- `/sound-design` — music and sound effects written as pure code (headless SuperCollider): SFX presets, scored BGM styles, custom patches.
 - `/remotion-to-hyperframes` — bring existing video code or footage into HyperFrames (Remotion first; also Motion Canvas, Lottie, Three.js, canvas, or renders from other tools) and verify it frame by frame against the original.
 - `/agent-wrapped` — a personal Wrapped film from your Claude Code, Codex or ChatGPT history.
 

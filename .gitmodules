@@ -1,0 +1,9 @@
+[submodule "external/mi-UGens"]
+	path = external/mi-UGens
+	url = https://github.com/v7b1/mi-UGens
+[submodule "external/supercollider"]
+	path = external/supercollider
+	url = https://github.com/supercollider/supercollider
+[submodule "external/sc3-plugins"]
+	path = external/sc3-plugins
+	url = https://github.com/supercollider/sc3-plugins
