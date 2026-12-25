@@ -10,6 +10,22 @@ node <SKILLS_DIR>/sound-design/scripts/hf-sc.mjs sfx rain --out assets/sfx/rain.
 
 Output is always 48 kHz stereo WAV, mastered to -18 LUFS by default (`--lufs` to change; `-16..-12` for sounds that must punch). Textures (`rain`, `fire`, `ocean`…) take `--duration` and fill it; one-shots are trimmed tight so the attack lands at 0:00 of the file.
 
+## 
+## The creative expansion (new presets)
+
+Beyond the classic catalog, these were added for cinematic and story work:
+
+| Group | Presets |
+| --- | --- |
+| Trailer | `braam_dark`, `swoosh_bass`, `downlifter`, `tape_stop`, `vinyl_spinback`, `riser_tape`, `riser_orchestral`, `sub_drop_long`, `shockwave` |
+| Impacts | `impact_metal`, `impact_wood`, `impact_glass` (glass = shards + glass-harp ring) |
+| Sci-fi hardware | `lightsaber_hum`, `lightsaber_clash`, `warp_jump`, `tractor_beam`, `plasma_field`, `cloaking`, `hover_bike`, `force_push`, `energy_shield`, `power_core` |
+| Emotional | `magic_reveal`, `sparkle_cascade`, `memory_glitch`, `heartbeat_soft`, `heartbeat_fast`, `time_freeze`, `dream_entry`, `whisper_shimmer`, `sad_fall`, `hero_land`, `soul_choir_sw` |
+
+These use the new engines — spectral freeze for `time_freeze`, grain shimmer for
+`whisper_shimmer`, the vocoder choir for `soul_choir_sw` — so they sound designed,
+not beeped. All take the common params (`dur`, `amp`, `pan`, `seed`, `gain_db`).
+
 ## Common params
 
 | Param | Meaning | Typical |

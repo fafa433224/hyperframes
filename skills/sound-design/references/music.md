@@ -29,7 +29,32 @@ Each style arranges itself over the requested duration — intro, build, peak, o
 | tension | pulse, dread, short releases | half-time | |
 | horror | dissonant cluster, no pulse | none | hungarian-minor pads, bells |
 | waltz | 3/4 music-box dance | none | music box, harp |
+| gamelan_dreams | slendro-tuned ombak metallophones | hand drums | gamelan pairs, kalimba (microtuned) |
+| maqam_lament | hijaz-tuned ney-ish lament, drone bass | none | flute lead, sitar, choir (microtuned) |
+| celtic_myth | bowed drones, tin-whistle flight | djembe/woodblock | bowed strings, flute |
+| post_rock | wordless crescendo worship | half-time + swells | bowed swells into supersaw |
+| neon_city | tape-warped vaporwave | slow boom-bap | e-piano, vibes, FM lead |
+| industrial | metal hits, formant aggression | breakbeat | grain stutter, dub bass |
+| cosmic_drift | just-intonation cathedral granular | none | grain shimmer, spectral shimmer, vocode pad |
+| tribal_epic | taiko + djembe procession | hand drums | gamelan, choir, brass |
+| bossa_nova | nylon strings on a warm evening | bossa rim/shaker/ride | KS-string chords, flute |
+| crystal_cave | glass-harp light, water drops | none | glass harp, water drops, celesta |
+| deep_ocean | sub drone, whale-song sweeps | none | grain pad, formant whale, spectral shimmer |
+| retro_horror | analog dread, theremin scream | half-time | theremin lead, bells |
 | — new or hybrid | copy `examples/bgm-custom.scd` | | |
+
+### Microtuning and the reverb engine
+
+Some styles bend the pitch grid itself. `--params '{"tuning":"slendro"}'` retunes any
+style onto gamelan slendro/pelog, maqam sets (hijaz, bayati, kurd, nahawand), just
+intonation, or N-tone equal temperaments (edo17/19/24). The microtuned styles use
+their tuning by default.
+
+`--params '{"reverbEngine":"conv"}'` (or `"engine":"conv"`) swaps the comb reverb for
+the **generated-IR convolution engine**: hall/chamber/plate/cave/cathedral impulse
+responses synthesized in the language from seeded noise (no IR files), prepared for
+PartConv entirely inside the offline score. Pick the room with `--params '{"ir":"cave"}'`.
+Convolution styles (crystal_cave, deep_ocean, cosmic_drift) ask for it by default.
 
 Pass style overrides with `--params`: `{"bpm":104,"root":196,"scale":"dorian","progression":"lofi","energy":0.8}` (energy 0..1 fixes the arrangement at one level; omit it for the full arc). `root` is a frequency — 110 A2, 220 A3, 261.6 C4 (multiply for other keys).
 

@@ -31,7 +31,7 @@ HFShow {
 	// one SFX preset at an exact time. The first transient lands AT `time` by design.
 	cue { |time, name, args = nil, gainDb = 0.0|
 		var a = (args ? ()).put(\gainDb, gainDb);
-		HFSfx.event(score, time, name, a);
+		HFSfxSci.event(score, time, name, a);
 		cues.add((time: time, name: name, args: args, gainDb: gainDb));
 		^this
 	}

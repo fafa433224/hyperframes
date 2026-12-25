@@ -20,7 +20,9 @@ const hasFfmpeg = spawnSync("ffmpeg", ["-version"]).status === 0;
 const run = (args) => spawnSync(process.execPath, [CLI, ...args], { encoding: "utf8", timeout: 240000 });
 
 test("skill ships its class library", { skip: !hasSC ? "no SC files" : false }, () => {
-  for (const f of ["HFCore", "HFFX", "HFInstruments", "HFDrums", "HFMusic", "HFSfx", "HFSfxNature", "HFBgm", "HFShow"]) {
+  for (const f of ["HFCore", "HFFX", "HFInstruments", "HFInstruments2", "HFDrums", "HFMusic",
+    "HFSfx", "HFSfxNature", "HFSfxSci", "HFBgm", "HFShow", "HFGrain", "HFSpectral",
+    "HFPhysical", "HFSpaces", "HFTuning"]) {
     assert.ok(existsSync(join(HERE, "..", "scripts", "sc", `${f}.sc`)), `${f}.sc missing`);
   }
 });
