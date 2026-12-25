@@ -21,8 +21,8 @@ It prints one line, `resolved <id> → <path> (<type>, <metadata>)`. List reusab
 
 | Need | Free | HyperFrames credits (`generate`) | Local or the person's own key |
 | --- | --- | --- | --- |
-| Music (`bgm`) | HeyGen catalog of 10k+ tracks (signed in) | `--type music` | MusicGen; Lyria (Gemini) |
-| Sound effects (`sfx`) | HeyGen (signed in); Openverse (credit CC BY); bundled | | |
+| Music (`bgm`) | HeyGen catalog of 10k+ tracks (signed in) | `--type music` | `/sound-design`; MusicGen; Lyria |
+| Sound effects (`sfx`) | HeyGen (signed in); Openverse (credit CC BY); bundled | | `/sound-design` |
 | Images, icons | HeyGen asset search, 75k+ (signed in) | `--type image` | mflux or Codex, if installed |
 | Logos (`logo`) | theSVG, GitHub avatar, favicon; never redrawn | | |
 | Voiceover (`voice`) | Voice Turbo, Free plan: 3 min a month | Voice Turbo on a paid plan, other HeyGen voices, clones | `npx hyperframes tts` (Kokoro on device) |

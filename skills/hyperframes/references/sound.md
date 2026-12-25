@@ -19,7 +19,7 @@ Sound is half of how a film feels, and the viewer notices a silent one before an
 
 The person's own track first, as given. Else search the catalog (`/media-use`, `bgm`) with the film's feel and tempo, not its subject ("tense minimal pulse building to a bright drop, 120 bpm"), and read a few results before keeping one. Enter at the track's strongest bar, not a quiet intro; end on a bar line with a short fade under the end card.
 
-With no music source (no `heygen` sign-in and no local model), deliver silent and say so in one line with how to add one. Do not spend the run building an audio chain or writing music in code: nobody can hear whether it is good.
+With no music source, compose the bed as code with `/sound-design` (headless SuperCollider: offline, deterministic, licence-free, mastered to spec) — its 17 scored styles cover most films, and `references/synthesis.md` there covers the rest. Only when code does not fit the film either, deliver silent and say so in one line with how to add a track.
 
 ## 4. Effects
 

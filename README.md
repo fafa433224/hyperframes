@@ -77,6 +77,7 @@ Click any clip to watch it with sound.
 | Docs-to-video and site-tour explainers                                                                                    | Give your agent the document or link                                                                                                                  |
 | Motion graphics with code instead of After Effects, reusable in automated content pipelines                               | The CLI, cloud render or AWS Lambda                                                                                                                   |
 | Decks with presenter mode                                                                                                 | [`/slideshow`](skills/slideshow)                                                                                                                      |
+| Music and sound effects from code, no AI generation, no licensing                                                          | [`/sound-design`](skills/sound-design)                                                                                                                |
 | Motion from a Figma file                                                                                                  | [`/figma`](skills/figma)                                                                                                                              |
 | A Remotion project, ported                                                                                                | [`/remotion-to-hyperframes`](skills/remotion-to-hyperframes)                                                                                          |
 
@@ -141,7 +142,7 @@ for Copilot, VS Code, Cursor, Gemini CLI, updates, and migration.
 
 ### Standalone skills (including OpenCode)
 
-> The picker opens with nothing pre-selected — the **Core Skills** group is all you need; `/slideshow`, `/remotion-to-hyperframes`, `/figma` and `/agent-wrapped` install on demand. Without the picker (a script or a CI job), `npx hyperframes skills update` installs exactly the core set, whereas `skills add --all` installs all 10 published skills, community skills included. The six repo-internal skills under `.claude/skills` / `.agents/skills` are excluded by default. `npx hyperframes skills` installs every published skill except community skills such as `/agent-wrapped`, which install by name: `npx hyperframes skills update agent-wrapped`.
+> The picker opens with nothing pre-selected — the **Core Skills** group is all you need; `/slideshow`, `/remotion-to-hyperframes`, `/figma` and `/agent-wrapped` install on demand. Without the picker (a script or a CI job), `npx hyperframes skills update` installs exactly the core set, whereas `skills add --all` installs all 11 published skills, community skills included. The six repo-internal skills under `.claude/skills` / `.agents/skills` are excluded by default. `npx hyperframes skills` installs every published skill except community skills such as `/agent-wrapped`, which install by name: `npx hyperframes skills update agent-wrapped`.
 >
 > `skills add` resolves the skills.sh registry blob, which can lag `main` by hours. `npx hyperframes skills update` installs the skills from the release tag that matches your CLI version, so they match the CLI that runs them.
 
@@ -164,9 +165,9 @@ published links remain reachable.
 
 ## Skills
 
-HyperFrames ships 10 skills. Make any video by asking for it; the `/hyperframes` skill carries the contract and the references (film, captions, overlays, motion, look). Read it first.
+HyperFrames ships 11 skills. Make any video by asking for it; the `/hyperframes` skill carries the contract and the references (film, captions, overlays, motion, look). Read it first.
 
-The **core set** below is what `npx hyperframes skills update` installs and what the picker lists as "Core Skills". Install one skill with `npx skills add heygen-com/hyperframes --skill <name>`, or all 10 skills with `--all`. A non-interactive or agent run of `npx skills add` without `--skill` installs all 10 skills. `npx hyperframes init` adds the core set only when it is missing and never touches a skill you already have; on-demand skills install with `npx hyperframes skills update <name>`.
+The **core set** below is what `npx hyperframes skills update` installs and what the picker lists as "Core Skills". Install one skill with `npx skills add heygen-com/hyperframes --skill <name>`, or all 11 skills with `--all`. A non-interactive or agent run of `npx skills add` without `--skill` installs all 11 skills. `npx hyperframes init` adds the core set only when it is missing and never touches a skill you already have; on-demand skills install with `npx hyperframes skills update <name>`.
 
 ### Core set
 
@@ -178,6 +179,7 @@ The **core set** below is what `npx hyperframes skills update` installs and what
 | `/media-use`            | Get or make any media for a video — music, sound effects, images, icons, logos, voiceover, avatar and generated video, transcripts, cutouts, colour grades and looks — with HeyGen or free local tools, and mix placed audio. Also for footage that looks dark, flat or dull.                       |
 | `/reverse-any-video`    | Rebuilding any video file as an editable HyperFrames project (motion graphics, talking heads, live action, AI-generated footage), checked frame by frame against the original.                                                                                                                      |
 | `/style-sampling`       | Making a new episode on your topic in one of five proven styles: Collage Explainer, Finance Explainer, Animated Science Explainer, 3D Brand Explainer, 3D True Crime.                                                                                                                               |
+| `/sound-design`         | Music and sound effects as pure code with headless SuperCollider — 100+ SFX presets, scored BGM styles that follow the story, custom patches, automatic loudness mastering. Deterministic, offline, licence-free.                                                                                                                                                     |
 
 ### On demand
 

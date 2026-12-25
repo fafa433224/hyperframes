@@ -29,6 +29,7 @@
         "./media-use",
         "./reverse-any-video",
         "./style-sampling",
+        "./sound-design",
         "./figma",
         "./slideshow",
         "./remotion-to-hyperframes"
