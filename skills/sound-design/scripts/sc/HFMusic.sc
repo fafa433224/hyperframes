@@ -43,6 +43,16 @@ HFMusic {
                         rock: (kick: [0, 8], snare: [4, 12], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], hatOpen: [], tom: [9], ride: []),
                         halfTime: (kick: [0], snare: [8], clap: [], hat: [0, 4, 8, 12], hatOpen: [14], tom: [], ride: []),
                         dnb: (kick: [0, 10], snare: [4, 12], clap: [], hat: [2, 6, 10, 14], hatOpen: [], tom: [], ride: [0, 4, 8, 12]),
+                        // ——— new patterns ———
+                        bossa: (kick: [0, 6, 8, 14], snare: [], clap: [], hat: [], hatOpen: [], tom: [], ride: [0, 3, 4, 7, 8, 11, 12, 15], rim: [3, 11], shaker: [0, 2, 4, 6, 8, 10, 12, 14]),
+                        sonClave: (kick: [0, 3, 6, 10, 12], snare: [], clap: [], hat: [], hatOpen: [], tom: [], ride: [], rim: [0, 3, 6, 10, 12], conga: [7, 15]),
+                        dembow: (kick: [0, 4, 8, 12], snare: [3, 6, 11, 14], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], hatOpen: [], tom: [], ride: []),
+                        breakbeat: (kick: [0, 10], snare: [4, 7, 12], clap: [], hat: [2, 6, 10, 14], hatOpen: [6], tom: [7, 15], ride: []),
+                        liquidDnb: (kick: [0, 10], snare: [4, 12], clap: [], hat: [2, 6, 8, 10, 14], hatOpen: [], tom: [], ride: [0, 8]),
+                        secondLine: (kick: [0, 6, 8, 14], snare: [4, 9, 12], clap: [], hat: [], hatOpen: [], tom: [], ride: [2, 6, 10, 14], tamb: [4, 12]),
+                        shuffleGarage: (kick: [0, 7, 10], snare: [4, 12], clap: [], hat: [0, 2, 4, 6, 8, 10, 12, 14], hatOpen: [14], tom: [], ride: []),
+                        waltzBeat: (kick: [0], snare: [4, 8], clap: [], hat: [], hatOpen: [], tom: [], ride: [2, 6, 10], shaker: [0, 4, 8]),
+                        handDrums: (kick: [], snare: [], clap: [], hat: [], hatOpen: [], tom: [], ride: [], djembe: [0, 4, 8, 12], conga: [2, 6, 10, 14], shaker: [0, 2, 4, 6, 8, 10, 12, 14]),
                         none: (kick: [], snare: [], clap: [], hat: [], hatOpen: [], tom: [], ride: [])
                 );
         }
@@ -51,19 +61,21 @@ HFMusic {
                 ^scales[scaleName] ? scales[\minor]
         }
 
-        // frequency of a scale degree (degree may wrap octaves; 0 = root)
-        *degreeToFreq { |rootFreq, scaleName, degree|
+        // frequency of a scale degree (degree may wrap octaves; 0 = root);
+        // when `tuning` is set the degree maps onto that tuning's steps instead
+        *degreeToFreq { |rootFreq, scaleName, degree, tuning = nil|
                 var s = this.semis(scaleName);
                 var n = s.size;
                 var oct = floor(degree / n);
                 var idx = degree.mod(n);
+                if(tuning.notNil) { ^HFTuning.mapped(rootFreq, scaleName, tuning, degree) };
                 ^(rootFreq * (2 ** (s[idx] / 12)) * (2 ** oct))
         }
 
         // chord tones as frequencies: stacked scale thirds from a degree
-        *chordFreqs { |rootFreq, scaleName, degree, size = 3|
+        *chordFreqs { |rootFreq, scaleName, degree, size = 3, tuning = nil|
                 var out = List.new;
-                size.do { |i| out.add(this.degreeToFreq(rootFreq, scaleName, degree + (i * 2))) };
+                size.do { |i| out.add(this.degreeToFreq(rootFreq, scaleName, degree + (i * 2), tuning)) };
                 ^out.asArray
         }
 
@@ -87,6 +99,7 @@ HFSeq {
                 var pr = HFPr((opts[\seed] ? 1).asInteger);
                 var bpm = opts[\bpm] ? 90, beats = opts[\beatsPerBar] ? 4;
                 var root = opts[\root] ? 220, scale = opts[\scale] ? \minor;
+                var tuning = opts[\tuning];
                 var prog = this.resolveProgression(opts);
                 var padInstr = opts[\pad] ? \hf_pad_warm;
                 var strInstr = opts[\strings];
@@ -95,7 +108,7 @@ HFSeq {
                 var chordSize = opts[\chordSize] ? 3;
                 prog.do { |pc|
                         var deg = pc[0], bars = pc[1];
-                        var freqs = HFMusic.chordFreqs(root, scale, deg, chordSize);
+                        var freqs = HFMusic.chordFreqs(root, scale, deg, chordSize, tuning);
                         var dur = bars * HFMusic.barDur(bpm, beats);
                         var spread = (opts[\chordSpread] ? 0.0);
                         freqs.do { |f, i|
@@ -120,6 +133,7 @@ HFSeq {
                 var pr = HFPr((opts[\seed] ? 2).asInteger);
                 var bpm = opts[\bpm] ? 90, beats = opts[\beatsPerBar] ? 4;
                 var root = opts[\root] ? 220, scale = opts[\scale] ? \minor;
+                var tuning = opts[\tuning];
                 var prog = this.resolveProgression(opts);
                 var instr = opts[\arp] ? \hf_pluck;
                 var rate = opts[\arpRate] ? 0.5;  // notes per beat
@@ -128,7 +142,7 @@ HFSeq {
                 var t = startTime, chordIdx = 0;
                 prog.do { |pc|
                         var deg = pc[0], bars = pc[1];
-                        var freqs = HFMusic.chordFreqs(root, scale, deg, (opts[\chordSize] ? 3) + 1);
+                        var freqs = HFMusic.chordFreqs(root, scale, deg, (opts[\chordSize] ? 3) + 1, tuning);
                         var noteDur = HFMusic.beatDur(bpm) / rate;
                         var n = (bars * beats / rate).asInteger;
                         var octaves = opts[\arpOctaves] ? 2;
@@ -154,6 +168,7 @@ HFSeq {
                 var pr = HFPr((opts[\seed] ? 3).asInteger);
                 var bpm = opts[\bpm] ? 90, beats = opts[\beatsPerBar] ? 4;
                 var root = opts[\root] ? 220, scale = opts[\scale] ? \minor;
+                var tuning = opts[\tuning];
                 var prog = this.resolveProgression(opts);
                 var instr = opts[\bass] ? \hf_bass_synth;
                 var amp = opts[\bassAmp] ? 0.5;
@@ -161,7 +176,7 @@ HFSeq {
                 var t = startTime;
                 prog.do { |pc|
                         var deg = pc[0], bars = pc[1];
-                        var f = HFMusic.degreeToFreq(root * 0.25, scale, deg);
+                        var f = HFMusic.degreeToFreq(root * 0.25, scale, deg, tuning);
                         var beatDur = HFMusic.beatDur(bpm);
                         var total = bars * beats;
                         switch(pattern,
@@ -186,7 +201,7 @@ HFSeq {
                                 \walk, {
                                         total.do { |i|
                                                 var deg2 = deg + pr.pick([0, 0, 2, 4, -3, 5]);
-                                                var f2 = HFMusic.degreeToFreq(root * 0.25, scale, deg2);
+                                                var f2 = HFMusic.degreeToFreq(root * 0.25, scale, deg2, tuning);
                                                 score.instr(instr, HFMusic.humanize(pr, t + (i * beatDur)),
                                                         (freq: f2, amp: amp * pr.range(0.75, 1), dur: beatDur * 0.9, rev: 0.05));
                                         };
@@ -203,6 +218,7 @@ HFSeq {
                 var pr = HFPr((opts[\seed] ? 4).asInteger);
                 var bpm = opts[\bpm] ? 90, beats = opts[\beatsPerBar] ? 4;
                 var root = opts[\root] ? 440, scale = opts[\scale] ? \minor;
+                var tuning = opts[\tuning];
                 var prog = this.resolveProgression(opts);
                 var instr = opts[\lead] ? \hf_lead_saw;
                 var amp = opts[\leadAmp] ? 0.16;
@@ -223,7 +239,7 @@ HFSeq {
                                         while({ (mi < takeMotif.size) and: { pos < (beats * 2) } }, {
                                                 var m = takeMotif[mi];
                                                 if(m[\deg].notNil and: { m[\rest].not }) {
-                                                        var f = HFMusic.degreeToFreq(root, scale, chordRootDeg + m[\deg] + (7 * octave));
+                                                        var f = HFMusic.degreeToFreq(root, scale, chordRootDeg + m[\deg] + (7 * octave), tuning);
                                                         score.instr(instr, HFMusic.humanize(pr, t + pos, 0.01),
                                                                 (freq: f, amp: amp * m[\acc] * pr.range(0.85, 1.05),
                                                                         dur: m[\len] * HFMusic.beatDur(bpm) * pr.range(0.85, 1.05),
@@ -295,38 +311,95 @@ HFSeq {
                         hatOpen: opts[\hatOpen] ? \hf_hat_open,
                         tom: opts[\tom] ? \hf_tom,
                         ride: opts[\ride] ? \hf_ride,
-                        crash: opts[\crash] ? \hf_crash
+                        crash: opts[\crash] ? \hf_crash,
+                        rim: opts[\rim] ? \hf_rim,
+                        shaker: opts[\shaker] ? \hf_shaker,
+                        conga: opts[\conga] ? \hf_conga,
+                        bongo: opts[\bongo] ? \hf_bongo,
+                        djembe: opts[\djembe] ? \hf_djembe,
+                        woodblock: opts[\woodblock] ? \hf_woodblock,
+                        tamb: opts[\tamb] ? \hf_tambourine,
+                        cabasa: opts[\cabasa] ? \hf_cabasa,
+                        agogo: opts[\agogo] ? \hf_agogo
                 );
                 var t = startTime;
+                var hitsOf = { |key| p[key] ? [] };   // patterns may omit optional slots
+                // velocity curve: downbeats strongest, eighths lighter, seeded touch
+                var velOf = { |step, base = 1.0, floor_ = 0.6|
+                        var accent = if(step.mod(4) == 0) { 1.0 } { 0.84 };
+                        base * accent * pr.range(floor_, 1.0)
+                };
                 if(patternName == \none) { ^t };
                 bars.do { |bar|
                         16.do { |step|
                                 var time = t + (step * stepDur);
+                                var vel;
                                 if((swing > 0) and: { step.mod(2) == 1 }) {
                                         time = time + (swing * stepDur * 0.5)
                                 };
-                                if(p[\kick].includes(step) and: { pr.next < (0.55 + (energy * 0.45)) }) {
-                                        score.instr(kit[\kick], time, (amp: pr.range(0.7, 1) * (if(step == 0) { 1 } { 0.85 })));
+                                vel = velOf.value(step, 1.0, 0.62);
+                                if(hitsOf.(\kick).includes(step) and: { pr.next < (0.55 + (energy * 0.45)) }) {
+                                        score.instr(kit[\kick], time, (amp: pr.range(0.7, 1) * vel
+                                                * (if(step == 0) { 1 } { 0.85 })));
                                 };
-                                if(p[\snare].includes(step) and: { pr.next < (0.5 + (energy * 0.5)) }) {
-                                        score.instr(kit[\snare], time, (amp: pr.range(0.6, 0.9)));
+                                if(hitsOf.(\snare).includes(step) and: { pr.next < (0.5 + (energy * 0.5)) }) {
+                                        score.instr(kit[\snare], time, (amp: pr.range(0.6, 0.9) * vel));
                                 };
-                                if(p[\clap].includes(step) and: { pr.next < (0.5 + (energy * 0.5)) }) {
-                                        score.instr(kit[\clap], time, (amp: pr.range(0.5, 0.8)));
+                                // ghost snares: quiet off-hit just before a snare, when energetic
+                                if(hitsOf.(\snare).includes(step).not and: { hitsOf.(\snare).includes(step + 1) }
+                                        and: { pr.coin(energy * 0.35) }) {
+                                        score.instr(kit[\snare], time + (stepDur * 0.5),
+                                                (amp: pr.range(0.12, 0.22)));
                                 };
-                                if(p[\hat].includes(step) and: { pr.next < (0.3 + (energy * 0.65)) }) {
+                                if(hitsOf.(\clap).includes(step) and: { pr.next < (0.5 + (energy * 0.5)) }) {
+                                        score.instr(kit[\clap], time, (amp: pr.range(0.5, 0.8) * vel));
+                                };
+                                if(hitsOf.(\hat).includes(step) and: { pr.next < (0.3 + (energy * 0.65)) }) {
                                         score.instr(kit[\hat], time,
-                                                (amp: pr.range(0.25, 0.5) * (if(step.mod(4) == 0) { 1.15 } { 1 }),
+                                                (amp: pr.range(0.25, 0.5) * vel * (if(step.mod(4) == 0) { 1.15 } { 1 }),
                                                         pan: pr.range(-0.15, 0.15)));
                                 };
-                                if(p[\hatOpen].includes(step) and: { pr.next < energy }) {
-                                        score.instr(kit[\hatOpen], time, (amp: pr.range(0.25, 0.4)));
+                                if(hitsOf.(\hatOpen).includes(step) and: { pr.next < energy }) {
+                                        score.instr(kit[\hatOpen], time, (amp: pr.range(0.25, 0.4) * vel));
                                 };
-                                if(p[\tom].includes(step)) {
-                                        score.instr(kit[\tom], time, (amp: pr.range(0.4, 0.6), freq: pr.pick([110, 147, 98])));
+                                if(hitsOf.(\tom).includes(step)) {
+                                        score.instr(kit[\tom], time, (amp: pr.range(0.4, 0.6) * vel, freq: pr.pick([110, 147, 98])));
                                 };
-                                if(p[\ride].includes(step) and: { pr.next < (0.3 + (energy * 0.5)) }) {
-                                        score.instr(kit[\ride], time, (amp: pr.range(0.18, 0.3)));
+                                if(hitsOf.(\ride).includes(step) and: { pr.next < (0.3 + (energy * 0.5)) }) {
+                                        score.instr(kit[\ride], time, (amp: pr.range(0.18, 0.3) * vel,
+                                                pan: pr.range(0.05, 0.3)));
+                                };
+                                if(hitsOf.(\rim).includes(step)) {
+                                        score.instr(kit[\rim], time, (amp: pr.range(0.3, 0.45) * vel,
+                                                pan: pr.range(-0.3, 0.1)));
+                                };
+                                if(hitsOf.(\shaker).includes(step) and: { pr.next < (0.4 + (energy * 0.6)) }) {
+                                        score.instr(kit[\shaker], time, (amp: pr.range(0.2, 0.4) * vel,
+                                                pan: pr.range(-0.2, 0.2)));
+                                };
+                                if(hitsOf.(\conga).includes(step)) {
+                                        score.instr(kit[\conga], time, (amp: pr.range(0.3, 0.5) * vel,
+                                                freq: pr.pick([150, 190, 230]), pan: pr.range(0.1, 0.4)));
+                                };
+                                if(hitsOf.(\bongo).includes(step)) {
+                                        score.instr(kit[\bongo], time, (amp: pr.range(0.3, 0.45) * vel,
+                                                freq: pr.pick([300, 380]), pan: pr.range(-0.4, 0.0)));
+                                };
+                                if(hitsOf.(\djembe).includes(step)) {
+                                        score.instr(kit[\djembe], time, (amp: pr.range(0.4, 0.6) * vel));
+                                };
+                                if(hitsOf.(\woodblock).includes(step)) {
+                                        score.instr(kit[\woodblock], time, (amp: pr.range(0.3, 0.45) * vel));
+                                };
+                                if(hitsOf.(\tamb).includes(step)) {
+                                        score.instr(kit[\tamb], time, (amp: pr.range(0.25, 0.4) * vel,
+                                                pan: pr.range(-0.3, 0.3)));
+                                };
+                                if(hitsOf.(\cabasa).includes(step) and: { pr.next < (0.3 + (energy * 0.6)) }) {
+                                        score.instr(kit[\cabasa], time, (amp: pr.range(0.2, 0.35) * vel));
+                                };
+                                if(hitsOf.(\agogo).includes(step)) {
+                                        score.instr(kit[\agogo], time, (amp: pr.range(0.25, 0.4) * vel));
                                 };
                         };
                         // fill at the end of every 4th bar when energetic
@@ -335,11 +408,40 @@ HFSeq {
                                         score.instr(kit[\tom], t + (13 + i) * stepDur,
                                                 (amp: 0.5 + (i * 0.08), freq: [160, 120, 90][i]));
                                 };
+                                if(energy > 0.7) {
+                                        score.instr(\hf_snare_roll, t + (12 * stepDur),
+                                                (amp: 0.35 + (energy * 0.2), dur: stepDur * 3));
+                                };
                         };
                         t = t + (beats * HFMusic.beatDur(bpm));
                 };
                 if(opts[\crashStart] == true) {
                         score.instr(kit[\crash], startTime, (amp: pr.range(0.3, 0.45)));
+                };
+                ^t
+        }
+
+        // A dynamic swell: a chord that grows across `dur` — the cinematic "lift".
+        *swell { |score, startTime = 0, opts|
+                var pr = HFPr((opts[\seed] ? 6).asInteger);
+                var bpm = opts[\bpm] ? 90, beats = opts[\beatsPerBar] ? 4;
+                var root = opts[\root] ? 220, scale = opts[\scale] ? \minor;
+                var tuning = opts[\tuning];
+                var prog = this.resolveProgression(opts);
+                var instr = opts[\swellInstr] ? \hf_bowed_sw;
+                var amp = opts[\swellAmp] ? 0.16;
+                var t = startTime;
+                prog.do { |pc|
+                        var deg = pc[0], bars = pc[1];
+                        var freqs = HFMusic.chordFreqs(root, scale, deg, opts[\chordSize] ? 3, tuning);
+                        var dur = bars * HFMusic.barDur(bpm, beats);
+                        freqs.do { |f, i|
+                                score.instr(instr, t + (i * 0.05),
+                                        (freq: f, amp: amp * pr.range(0.8, 1.1), dur: dur,
+                                                pan: (i / freqs.size - 0.5) * (opts[\chordWidth] ? 0.7),
+                                                rev: opts[\chordRev] ? 0.5));
+                        };
+                        t = t + dur;
                 };
                 ^t
         }

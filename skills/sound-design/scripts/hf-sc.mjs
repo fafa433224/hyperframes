@@ -32,7 +32,8 @@ const TEXTURE_PRESETS = new Set([
   "rain", "fire", "ocean", "wind", "stream", "crickets", "space_ambience", "leaves",
   "engine", "heartbeat", "clock_tick", "cave_drip", "geiger", "birds", "typing",
   "data_stream", "alarm", "alarm_soft", "suspense", "droid_chatter", "thruster",
-  "radio_static", "forcefield",
+  "radio_static", "forcefield", "lightsaber_hum", "hover_bike", "power_core",
+  "plasma_field", "tractor_beam", "whisper_shimmer", "soul_choir_sw",
 ]);
 
 // ---------- arg parsing ----------
@@ -111,7 +112,12 @@ function renderScore(scdCode, opts) {
   const scd = join(dir, "patch.scd");
   const conf = sclangConfig(sc, HF_SC_DIR);
   try {
-    writeFileSync(scd, scdCode + "\n0.exit;\n", "utf8");
+    // Errors inside interpreted code drop sclang into an interactive REPL that
+    // never exits (and hangs the spawn until timeout). Wrap the patch so any
+    // error is caught, printed, and the process still reaches 0.exit.
+    writeFileSync(scd,
+      "try {\n" + scdCode + "\n} { |err| (\"HF-ERROR: \" ++ err.errorString).postln; };\n0.exit;\n",
+      "utf8");
     const env = { ...spawnEnv(sc), HF_OSC_PATH: oscPath, QT_QPA_PLATFORM: "offscreen" };
     const lang = spawnSync(sc.sclang, ["-l", conf, scd], { env, cwd: dir, encoding: "utf8", timeout: 300000 });
     const langErr = (lang.stderr || "") + (lang.stdout || "");
@@ -144,7 +150,9 @@ function renderScore(scdCode, opts) {
       if (raw.silenceStarts.length) why.push(`silence gap at ${raw.silenceStarts[0].toFixed(2)}s`);
       if (raw.peakDb !== null && raw.peakDb <= -60) why.push("rendered silence");
       if (raw.duration < 0.05) why.push("render is empty");
-      fail(`render failed quality gate: ${why.join(", ") || "file not ok"}`);
+      if (Math.abs(raw.dc ?? 0) >= 0.02) why.push(`DC offset ${raw.dc}`);
+      if (!Number.isFinite(raw.peakDb)) why.push("NaN in output");
+      fail(`render failed quality gate: ${why.join(", ") || `file not ok (peak ${raw.peakDb} rms ${raw.rmsDb} lufs ${raw.lufs})`}`);
     }
     if (opts.raw) {
       copyFileSync(source, opts.out);
@@ -224,7 +232,7 @@ function cmdPresets() {
   writeFileSync(
     scd,
     `"[HF-SFX-BEGIN]".postln;\n` +
-      `HFSfx.catalog.do({ |n| n.asString.postln });\n` +
+      `HFSfxSci.catalog.do({ |n| n.asString.postln });\n` +
       `"[HF-SFX-END]".postln;\n` +
       `"[HF-BGM-BEGIN]".postln;\n` +
       `HFBgm.styleNames.do({ |n| n.asString.postln });\n` +
@@ -279,7 +287,7 @@ function cmdSfx() {
   const dur = o.params.dur ?? (args.duration !== undefined ? Number(args.duration) : null);
   const scd = [
     `HFScore.open(${dur ? String(Math.min(30, dur) + 2) : "10"}, (reverb: 0.35, delay: 0.1));`,
-    `HFSfx.event(HFScore.current, 0, ${JSON.stringify(name)}, ${toSC({ ...o.params, ...(dur ? { dur } : {}) })});`,
+    `HFSfxSci.event(HFScore.current, 0, ${JSON.stringify(name)}, ${toSC({ ...o.params, ...(dur ? { dur } : {}) })});`,
     `HFScore.current.save;`,
   ].join("\n");
   const isTexture = TEXTURE_PRESETS.has(name);
@@ -300,8 +308,10 @@ function cmdBgm() {
   if (!style || !args.out) fail("usage: bgm STYLE --out file.wav --duration 120");
   const o = optsFromArgs(args, { duration: null, lufs: -16, fadeOut: 2.5 });
   if (args.duration === undefined) fail("bgm needs --duration (seconds)");
+  const engine = o.params.reverbEngine || o.params.engine || "free";
+  const ir = o.params.ir || "hall";
   const scd = [
-    `HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15));`,
+    `HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15, reverbEngine: ${JSON.stringify(engine)}, ir: ${JSON.stringify(ir)}));`,
     `HFBgm.style(HFScore.current, ${JSON.stringify(style)}, ${toSC({ ...o.params, duration: o.duration, seed: o.seed })});`,
     `HFScore.current.save;`,
   ].join("\n");
@@ -316,7 +326,8 @@ function cmdShow() {
   const bgm = parseJsonArg(args.bgm, "--bgm");
   const cues = parseJsonArg(args.cues, "--cues");
   if (!Array.isArray(cues)) fail("--cues must be a JSON array [{t, name, params?, gain_db?}]");
-  const lines = [`HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15));`];
+  const engine = (bgm.params && (bgm.params.reverbEngine || bgm.params.engine)) || (bgm.engine) || "free";
+  const lines = [`HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15, reverbEngine: ${JSON.stringify(engine)}));`];
   if (bgm.beats) {
     lines.push(`HFBgm.show(HFScore.current, ${toSC(bgm.beats)}, ${toSC({ ...bgm, beats: undefined, seed: o.seed })});`);
   } else {
@@ -324,7 +335,7 @@ function cmdShow() {
   }
   cues.forEach((c) => {
     if (typeof c.t !== "number" || !c.name) fail(`bad cue: ${JSON.stringify(c)}`);
-    lines.push(`HFSfx.event(HFScore.current, ${c.t}, ${JSON.stringify(c.name)}, ${toSC({ ...(c.params || {}), gainDb: c.gain_db || 0 })});`);
+    lines.push(`HFSfxSci.event(HFScore.current, ${c.t}, ${JSON.stringify(c.name)}, ${toSC({ ...(c.params || {}), gainDb: c.gain_db || 0 })});`);
   });
   lines.push("HFScore.current.save;");
   const result = renderScore(lines.join("\n"), { ...o, exact: o.duration + 2, out: resolveOut(args.out) });

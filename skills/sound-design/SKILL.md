@@ -1,6 +1,6 @@
 ---
 name: sound-design
-description: Make sound effects and background music as pure code with SuperCollider — rendered offline, deterministic, free. 100+ SFX presets, 17 scored BGM styles, custom patches, automatic loudness mastering. For scoring a film, effects on visible actions, or when the audio engine has no music source.
+description: Make sound effects and background music as pure code with SuperCollider — rendered offline, deterministic, free. 180+ SFX presets, 29 scored BGM styles, 190+ instruments across granular/spectral/physical-modeling engines, microtuning, generated-IR convolution reverb, automatic loudness mastering. For scoring a film, effects on visible actions, or when the audio engine has no music source.
 ---
 
 **Running the CLI:** every `npx hyperframes <command>` here, the beacon included, means `node <SKILLS>/hyperframes/scripts/plugin-cli.mjs <command>` run in the project, where `<SKILLS>` holds this skill's folder (rules: `<SKILLS>/hyperframes/references/plugin-installation.md`).

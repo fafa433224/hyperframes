@@ -7,3 +7,12 @@
 [submodule "external/sc3-plugins"]
 	path = external/sc3-plugins
 	url = https://github.com/supercollider/sc3-plugins
+[submodule "external/atk-sc3"]
+	path = external/atk-sc3
+	url = https://github.com/ambisonictoolkit/atk-sc3.git
+[submodule "external/atk-kernels"]
+	path = external/atk-kernels
+	url = https://github.com/ambisonictoolkit/atk-kernels.git
+[submodule "external/atk-matrices"]
+	path = external/atk-matrices
+	url = https://github.com/ambisonictoolkit/atk-matrices.git

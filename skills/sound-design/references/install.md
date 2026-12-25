@@ -21,6 +21,30 @@ node <SKILLS_DIR>/sound-design/scripts/hf-sc.mjs install --user   # NO ROOT: use
 ```
 
 - **apt (Debian/Ubuntu)**: `supercollider sc3-plugins` from the distro repo — the exact path this skill is tested on.
+
+## Vendored optional libraries (external/)
+
+The repo vendors full upstreams as submodules — nothing to download at render
+time, everything available offline:
+
+```
+external/supercollider    SuperCollider 3.13.0 source (the --source build path)
+external/sc3-plugins      the plugin UGen set (Mda, DWG, Josh, MCLD, STK...)
+external/mi-UGens         Mutable Instruments ports (Clouds, Rings, Braids...)
+external/atk-sc3          Ambisonic Toolkit classes (first-order spatial audio)
+external/atk-kernels       ATK reverb/encoder kernels (FOA)
+external/atk-matrices      ATK decoder matrices (FOA)
+```
+
+The HFSound engines run on core UGens alone; plugins only add flavors, and the
+registry (`HFRegistry.available`) gates every optional voice so nothing ever
+fails on a stock install. The ATK is available for agents that want ambisonic
+spatialization in custom patches; the vendored classes compile on SC 3.13 and
+find their kernels/matrices when deployed with `install-quarks` (below).
+
+```bash
+bash scripts/install-quarks.sh   # deploys ATK classes + kernels into the user tree
+```
 - **--user**: no sudo needed. Downloads the same packages, extracts them into `~/.local/share/hyperframes/sc`, fixes the prefix (qt.conf, webengine resources, LD_LIBRARY_PATH) and writes a marker the CLI reads. Ideal for containers and CI.
 - **macOS**: `brew install supercollider` (core UGens; plugins via source if needed). The official app works too — set `HF_SC_PREFIX=/Applications/SuperCollider.app`.
 - **Windows**: run the official installer, then `HF_SC_PREFIX=C:/Program Files/SuperCollider-3.13.0`.

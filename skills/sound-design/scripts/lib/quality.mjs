@@ -50,7 +50,11 @@ export function probe(file, opts = {}) {
   const lra = grab(/Loudness range:\s*\n\s*LRA:\s*(-?[\d.]+)/);
   const tp = grab(/True peak:\s*\n\s*Peak:\s*(-?[\d.]+)/);
   const silences = [...text.matchAll(/silence_start: (-?[\d.]+)/g)].map((m) => Number(m[1]));
-  const hasNan = /nan|inf/i.test(text);
+  // NaN detection: only the real thing — astats reports "-nan" levels when the
+  // audio itself contains NaN samples. (ffmpeg prints -inf/nan in ebur128
+  // progress lines for ordinary digital silence; that is not an error.)
+  const hasNan = /(?:Peak|RMS|Crest|Flat) level dB:\s*-?nan/i.test(text)
+    || /Integrated loudness:\s*\n\s*I:\s*-?nan/i.test(text);
   return {
     file,
     duration,
@@ -88,7 +92,9 @@ export function trimTail(inPath, outPath, { keep = 0.35, threshold = -45 } = {})
 }
 
 /**
- * Two-pass EBU R128 normalization.
+ * Two-pass EBU R128 normalization with a corrective third pass when linear
+ * mode drifts (wide-LRA material undershoots), and a true-peak safety
+ * limiter so the measured ceiling actually lands at or under `tp`.
  * @param {string} inPath
  * @param {string} outPath
  * @param {{lufs?: number, tp?: number, fadeIn?: number, fadeOut?: number, gainDb?: number, exact?: number}} opts
@@ -114,24 +120,42 @@ export function normalize(inPath, outPath, opts = {}) {
     } catch {}
   }
   if (!measured || !measured.input_i) throw new Error("loudnorm measurement failed");
-  // pass 2: apply with measured values (linear mode keeps the sound transparent)
-  const filters = [];
-  if (gainDb !== 0) filters.push(`volume=${gainDb}dB`);
-  filters.push(
-    `loudnorm=I=${lufs}:TP=${tp}:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true:print_format=none`,
-  );
-  if (fadeIn > 0) filters.push(`afade=t=in:st=0:d=${fadeIn}`);
-  const dur = pre.duration;
-  if (fadeOut > 0 && dur) {
-    filters.push(`afade=t=out:st=${Math.max(0, dur - fadeOut).toFixed(3)}:d=${fadeOut}`);
+
+  /** run the apply filter chain; @param {number} [extraGain] corrective
+   *  post-gain — applied AFTER loudnorm so it is not re-tracked away */
+  const apply = (extraGain) => {
+    const filters = [];
+    if (gainDb !== 0) filters.push(`volume=${gainDb}dB`);
+    filters.push(
+      `loudnorm=I=${lufs}:TP=${tp}:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true:print_format=none`,
+    );
+    if (extraGain) filters.push(`volume=${extraGain.toFixed(2)}dB`);
+    if (fadeIn > 0) filters.push(`afade=t=in:st=0:d=${fadeIn}`);
+    const dur = pre.duration;
+    if (fadeOut > 0 && dur) {
+      filters.push(`afade=t=out:st=${Math.max(0, dur - fadeOut).toFixed(3)}:d=${fadeOut}`);
+    }
+    // true-peak safety: hard-limit just below the ceiling so measured TP
+    // never overshoots (loudnorm's linear mode can miss by up to ~1 dB)
+    const limit = Math.pow(10, tp / 20) * 0.985;
+    filters.push(`alimiter=limit=${limit.toFixed(5)}:level=false:attack=1:release=20`);
+    const r = ffmpeg([
+      "-y", "-i", inPath, "-af", filters.join(","),
+      ...(opts.exact ? ["-t", String(opts.exact)] : []),
+      "-ar", "48000", "-c:a", "pcm_s16le", outPath,
+    ]);
+    if (r.status !== 0) throw new Error("ffmpeg normalize failed: " + (r.stderr || "").split("\n").slice(-4).join(" "));
+  };
+
+  apply(0);
+  let out = probe(outPath);
+  // corrective pass: linear loudnorm drifts on wide-LRA material (quiet
+  // intros); re-apply with the missing dB as pre-gain, then re-verify.
+  if (out.lufs !== null && Math.abs(out.lufs - lufs) > 1.0) {
+    apply(lufs - out.lufs);
+    out = probe(outPath);
   }
-  const r = ffmpeg([
-    "-y", "-i", inPath, "-af", filters.join(","),
-    ...(opts.exact ? ["-t", String(opts.exact)] : []),
-    "-ar", "48000", "-c:a", "pcm_s16le", outPath,
-  ]);
-  if (r.status !== 0) throw new Error("ffmpeg normalize failed: " + (r.stderr || "").split("\n").slice(-4).join(" "));
-  return probe(outPath);
+  return out;
 }
 
 /** Suggest a placement gain (dB) so a cue sits `over` dB above the bed. */
