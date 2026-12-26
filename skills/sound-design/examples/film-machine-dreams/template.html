@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>THE MACHINE THAT DREAMS IN SOUND</title>
+<style>
+  :root {
+    --bg: #05070c;
+    --ink: #eef4ff;
+    --cyan: #59e3ff;
+    --mag: #ff5fd2;
+    --amber: #ffc65c;
+    --dim: rgba(238, 244, 255, 0.55);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); }
+  body {
+    font-family: "DejaVu Sans", "Liberation Sans", Arial, sans-serif;
+    color: var(--ink);
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: absolute; inset: 0; }
+  canvas.core { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+  /* ---------- shared layers ---------- */
+  .layer { position: absolute; inset: 0; visibility: hidden; }
+  .layer.on { visibility: visible; }
+
+  /* progress bar */
+  #prog { position: absolute; top: 0; left: 0; height: 7px; width: 0%;
+          background: linear-gradient(90deg, var(--cyan), var(--mag)); z-index: 40; }
+  #chip {
+    position: absolute; top: 34px; left: 50%; transform: translateX(-50%);
+    font-family: "DejaVu Sans Mono", monospace; font-size: 24px; letter-spacing: 6px;
+    color: var(--dim); z-index: 40; text-transform: uppercase;
+  }
+
+  /* captions */
+  #capwrap {
+    position: absolute; left: 90px; right: 90px; bottom: 210px; z-index: 30;
+    text-align: center;
+  }
+  #cap {
+    font-weight: 900; font-size: 58px; line-height: 1.18; letter-spacing: -0.5px;
+  }
+  #cap .w { opacity: 0.28; transition: none; }
+  #cap .w.lit { opacity: 1; }
+  #cap.robot { color: var(--cyan); text-transform: uppercase; letter-spacing: 2px; }
+  #cap.giant { color: var(--amber); font-size: 72px; }
+  #cap.whisper { color: #cfd8ff; font-style: italic; font-size: 50px; font-weight: 700; }
+
+  /* scene 1: void */
+  #void .term {
+    position: absolute; top: 380px; left: 110px; right: 110px;
+    font-family: "DejaVu Sans Mono", monospace; font-size: 27px; line-height: 2.0;
+    color: rgba(238,244,255,0.6);
+  }
+  #void .term .cm { color: var(--cyan); }
+  #void .cursor { display: inline-block; width: 26px; height: 40px; background: var(--cyan);
+                 vertical-align: -6px; }
+  #titlecard {
+    position: absolute; top: 810px; left: 0; right: 0; text-align: center; z-index: 25;
+  }
+  #titlecard h1 {
+    font-weight: 900; font-size: 96px; line-height: 1.04; letter-spacing: -2px;
+  }
+  #titlecard h1 .a { color: var(--cyan); }
+  #titlecard .sub {
+    margin-top: 28px; font-family: "DejaVu Sans Mono", monospace; font-size: 26px;
+    letter-spacing: 10px; color: var(--dim);
+  }
+
+  /* scene: code sings */
+  #code { position: absolute; top: 300px; left: 110px; right: 110px;
+          font-family: "DejaVu Sans Mono", monospace; font-size: 29px; line-height: 1.9; }
+  #code .ln { opacity: 0; }
+  #code .ln.lit { opacity: 0.85; }
+  #code .kw { color: var(--mag); } #code .fn { color: var(--cyan); } #code .st { color: var(--amber); }
+
+  /* music montage titles */
+  .citycard { position: absolute; top: 760px; left: 0; right: 0; text-align: center; z-index: 25; }
+  .citycard .city { font-weight: 900; font-size: 148px; letter-spacing: -3px; }
+  .citycard .genre { margin-top: 10px; font-family: "DejaVu Sans Mono", monospace;
+                     font-size: 40px; letter-spacing: 14px; }
+  .citycard .line { width: 0; height: 8px; margin: 34px auto 0; background: var(--ink); }
+  .c1 .city { color: var(--cyan); } .c2 .city { color: var(--amber); }
+  .c3 .city { color: var(--mag); } .c4 .city { color: #9dffb0; }
+
+  /* voice scene cards */
+  #vcard { position: absolute; top: 800px; left: 0; right: 0; text-align: center; z-index: 25; }
+  #vcard .badge {
+    display: inline-block; font-family: "DejaVu Sans Mono", monospace; font-size: 30px;
+    letter-spacing: 10px; color: var(--bg); background: var(--cyan); padding: 14px 34px;
+    font-weight: 700;
+  }
+  #vcard h2 { margin-top: 30px; font-weight: 900; font-size: 84px; }
+  #vcard.robotv h2 { color: var(--cyan); text-transform: uppercase; }
+  #vcard.giantv h2 { color: var(--amber); font-size: 118px; }
+  #vcard.whisperv h2 { color: #cfd8ff; font-style: italic; font-size: 72px; font-weight: 700; }
+
+  /* dream code line */
+  #dreamcode { position: absolute; top: 330px; left: 110px; right: 110px;
+               font-family: "DejaVu Sans Mono", monospace; font-size: 31px; line-height: 1.95; }
+  #dreamcode .fade { opacity: 0.45; }
+
+  /* end card */
+  #endcard { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 26;
+             display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #endcard .logo {
+    font-weight: 900; font-size: 132px; letter-spacing: -2px;
+  }
+  #endcard .logo .a { color: var(--cyan); }
+  #endcard .tag { margin-top: 34px; font-family: "DejaVu Sans Mono", monospace;
+                  font-size: 30px; letter-spacing: 12px; color: var(--dim); }
+  #endcard .stamp { margin-top: 96px; font-family: "DejaVu Sans Mono", monospace;
+                    font-size: 24px; letter-spacing: 6px; color: rgba(238,244,255,0.35); }
+
+  /* grain + vignette */
+  #vig { position: absolute; inset: 0; z-index: 50; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 42%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.5) 100%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="prog"></div>
+  <div id="chip">000 · VOID</div>
+
+  <canvas class="core" id="cv" width="1080" height="1920"></canvas>
+
+  <div class="layer" id="void">
+    <div class="term">
+      <div><span class="cm">~</span> boot <span id="boot-lines"></span><span class="cursor" id="cur"></span></div>
+    </div>
+  </div>
+
+  <div id="titlecard">
+    <h1>THE MACHINE<br>THAT <span class="a">DREAMS</span><br>IN SOUND</h1>
+    <div class="sub">A STORY WRITTEN IN CODE</div>
+  </div>
+
+  <div class="layer" id="codelayer">
+    <div id="code">
+      <div class="ln"><span class="kw">HFScore</span>.<span class="fn">open</span>(<span class="st">180</span>);</div>
+      <div class="ln"><span class="kw">world</span>.<span class="fn">build</span>(<span class="st">"city"</span>);</div>
+      <div class="ln"><span class="kw">music</span>.<span class="fn">compose</span>(<span class="st">"trap"</span>);</div>
+      <div class="ln"><span class="kw">voice</span>.<span class="fn">speak</span>(<span class="st">"hello"</span>);</div>
+      <div class="ln"><span class="fn">save</span>(); <span class="cm2" style="color:rgba(238,244,255,0.35)">// and the code sang</span></div>
+    </div>
+  </div>
+
+  <div class="citycard c1" id="cty1"><div class="city">ATLANTA</div><div class="genre">TRAP · 140 BPM</div><div class="line"></div></div>
+  <div class="citycard c2" id="cty2"><div class="city">JOHANNESBURG</div><div class="genre">AMAPIANO · 112 BPM</div><div class="line"></div></div>
+  <div class="citycard c3" id="cty3"><div class="city">BUENOS AIRES</div><div class="genre">TANGO · 116 BPM</div><div class="line"></div></div>
+  <div class="citycard c4" id="cty4"><div class="city">BELGRADE</div><div class="genre">BALKAN BRASS · 148 BPM</div><div class="line"></div></div>
+
+  <div id="vcard">
+    <div class="badge" id="vbadge">VOICE · KOKORO-82M</div>
+    <h2 id="vhead">FOUND</h2>
+  </div>
+
+  <div class="layer" id="dreamlayer">
+    <div id="dreamcode">
+      <div><span class="fade">// every dream is a line of code</span></div>
+      <div><span class="fade">render(</span> <span style="color:var(--cyan)">sound</span> <span class="fade">);</span></div>
+      <div><span class="fade">// and the render can never be lost</span></div>
+    </div>
+  </div>
+
+  <div id="endcard">
+    <div class="logo">HYPER<span class="a">FRAMES</span></div>
+    <div class="tag">SOUND DESIGN IN CODE</div>
+    <div class="stamp">230+ SFX · 50 MUSIC STYLES · ANY SYNTH · A VOICE — ALL OFFLINE</div>
+  </div>
+
+  <div id="capwrap"><div id="cap"></div></div>
+  <div id="vig"></div>
+</div>
+
+<script>
+// DATA injected by the builder: analysis bands, captions, sections
+const DATA = window.__DATA__;
+const FPS = 30;
+const W = 1080, H = 1920;
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
+// seeded prng for stable particles
+function prng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+const A = DATA.analysis;
+const frameAt = (arr, t) => arr[clamp(Math.floor(t * FPS), 0, arr.length - 1)] ?? 0;
+const RMS = (t) => frameAt(A.rms, t);
+const BASS = (t) => frameAt(A.bass, t);
+const MID = (t) => frameAt(A.mid, t);
+const TREB = (t) => frameAt(A.treb, t);
+
+// persistent particle field (dust)
+const DUST = [];
+{ const r = prng(77);
+  for (let i = 0; i < 90; i++) DUST.push({ x: r(), y: r(), s: 0.4 + r() * 1.4, p: r() * 100 }); }
+
+// rain streaks (deterministic)
+const RAIN = [];
+{ const r = prng(31);
+  for (let i = 0; i < 70; i++) RAIN.push({ x: r(), y: r(), v: 0.55 + r() * 0.5, l: 0.02 + r() * 0.05 }); }
+
+// confetti for applause/cheer
+const CONF = [];
+{ const r = prng(55);
+  for (let i = 0; i < 120; i++) CONF.push({ x: r(), y: r(), v: 0.25 + r() * 0.6, w: 6 + r() * 10, h: 10 + r() * 16, c: Math.floor(r() * 3), p: r() * 6.28 }); }
+
+const COL = ["#59e3ff", "#ff5fd2", "#ffc65c"];
+
+// skyline bars: 26 buildings with heights and window seeds
+const SKY = [];
+{ const r = prng(2026);
+  for (let i = 0; i < 26; i++) SKY.push({ h: 0.22 + r() * 0.65, w: 0.5 + r() * 0.5, ph: r() }); }
+
+// sections
+const SECS = [
+  { t0: 0,   t1: 20,  chip: "001 · THE VOID",   mode: "void" },
+  { t0: 20,  t1: 47,  chip: "002 · FIRST SOUND", mode: "first" },
+  { t0: 47,  t1: 75,  chip: "003 · THE WORLD",   mode: "world" },
+  { t0: 75,  t1: 105, chip: "004 · RHYTHM",      mode: "music" },
+  { t0: 105, t1: 137, chip: "005 · THE VOICE",   mode: "voice" },
+  { t0: 137, t1: 165, chip: "006 · THE DREAM",   mode: "dream" },
+  { t0: 165, t1: 180, chip: "007 · MAKE LOUD",   mode: "end" },
+];
+const secAt = (t) => SECS.find(s => t >= s.t0 && t < s.t1) || SECS[SECS.length - 1];
+
+// SFX cue moments for visual accents
+const CUE = {
+  tones: [21.4, 26.4, 31.0],          // ping / chime / water
+  typing: [36.3, 39.3],              // typing bursts
+  rain: [52.3, 58.3], street: 57.0, steps: [61.0, 63.4],
+  cheer: 71.6, montage: [82.1, 87.1, 92.1, 97.1], boom: 76.8,
+  zap: 116.6, giant: 122.7, whisperc: 128.2, dreams: 138.6,
+  drop: 151.6, applause: 165.6, braam: 170.3,
+};
+
+// ---------------- canvas drawing ----------------
+function ring(cx, cy, r0, r1, col, alpha, wdt) {
+  ctx.strokeStyle = col; ctx.globalAlpha = alpha; ctx.lineWidth = wdt;
+  ctx.beginPath(); ctx.arc(cx, cy, (r0 + r1) / 2, 0, 6.2832); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+function drawDust(t, amt) {
+  for (const d of DUST) {
+    const x = (d.x + Math.sin(t * 0.05 + d.p) * 0.01) * W;
+    const y = ((d.y + t * 0.006 * d.s) % 1) * H;
+    ctx.globalAlpha = 0.12 + 0.2 * amt * d.s;
+    ctx.fillStyle = "#9fb6d8";
+    ctx.fillRect(x, y, d.s * 2, d.s * 2);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawWaveLine(t, cy, amp, col, th) {
+  ctx.strokeStyle = col; ctx.lineWidth = th;
+  ctx.beginPath();
+  const N = 140;
+  for (let i = 0; i <= N; i++) {
+    const x = (i / N) * (W - 120) + 60;
+    const ph = i * 0.45 + t * 5.2;
+    const env = Math.sin((i / N) * Math.PI);           // fade at edges
+    const y = cy + Math.sin(ph) * amp * env * (0.35 + 0.65 * RMS(t + i * 0.004));
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.stroke();
+}
+
+function drawSkyline(t, buildT0, level, glow) {
+  // buildings rise between buildT0 .. buildT0+8, bass pulses the glow
+  const n = SKY.length;
+  const bw = (W - 80) / n;
+  for (let i = 0; i < n; i++) {
+    const b = SKY[i];
+    const idx = i / n;
+    const rise = ease((t - buildT0) / 8 - idx * 0.7);
+    if (rise <= 0) continue;
+    const bh = b.h * level * rise * (0.85 + 0.3 * BASS(t));
+    const x = 40 + i * bw + 3;
+    const w = bw - 6;
+    const y = H * 0.72 - bh * H * 0.4;
+    ctx.fillStyle = `rgba(21, 30, 51, ${0.55 + 0.3 * rise})`;
+    ctx.fillRect(x, y, w, bh * H * 0.4);
+    // windows
+    ctx.fillStyle = `rgba(89, 227, 255, ${0.25 + glow * 0.55})`;
+    const rows = Math.floor(bh * 12), cols = 3;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const f = Math.sin(t * 2 + i * 3 + r * 5 + c * 7);
+      if (f > -0.3) ctx.fillRect(x + 6 + c * (w - 12) / cols, y + 10 + r * 22, 7, 12);
+    }
+  }
+  // ground line
+  ctx.strokeStyle = "rgba(89,227,255,0.5)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(40, H * 0.72 + 2); ctx.lineTo(W - 40, H * 0.72 + 2); ctx.stroke();
+}
+
+function drawRain(t0, t1, t, strength) {
+  if (t < t0 || t > t1) return;
+  const a = Math.min(1, (t - t0) / 1.2, (t1 - t) / 1.5) * strength;
+  ctx.strokeStyle = `rgba(140,180,255,${0.35 * a})`; ctx.lineWidth = 2;
+  for (const d of RAIN) {
+    const y = ((d.y + (t - t0) * d.v * 0.35) % 1) * H;
+    ctx.beginPath(); ctx.moveTo(d.x * W, y); ctx.lineTo(d.x * W - 8, y + d.l * H * 0.3); ctx.stroke();
+  }
+}
+
+function drawSteps(t0, t, n) {
+  if (t < t0) return;
+  for (let i = 0; i < n; i++) {
+    const st = t0 + i * 0.42;
+    if (t < st) continue;
+    const age = t - st;
+    const x = 120 + ((st - t0) * 90) + i * 24;
+    const y = H * 0.755;
+    ctx.globalAlpha = clamp(1 - age / 6, 0, 0.8);
+    ctx.fillStyle = "#ffc65c";
+    ctx.beginPath(); ctx.ellipse(x, y, 10 + i, 5, 0, 0, 6.2832); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawConfetti(t0, t, strength) {
+  if (t < t0) return;
+  const age = t - t0;
+  for (const c of CONF) {
+    const y = ((c.y + age * c.v * 0.12) % 1) * (H * 0.85);
+    const x = (c.x + Math.sin(age * 2 + c.p) * 0.02) * W;
+    ctx.globalAlpha = clamp(0.9 - age * 0.04, 0, strength);
+    ctx.fillStyle = COL[c.c];
+    ctx.save(); ctx.translate(x, y); ctx.rotate(age * 3 + c.p);
+    ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawBeatGrid(t, x0, y0, cols, rows, cell, col, energy) {
+  // step sequencer lighting on the detected beats
+  const beats = A.beats;
+  for (let i = 0; i < cols * rows; i++) {
+    const cx = x0 + (i % cols) * (cell + 8);
+    const cy = y0 + Math.floor(i / cols) * (cell + 8);
+    // each column fires when a recent beat is within its slot
+    let lit = 0;
+    const colIdx = i % cols;
+    for (const b of beats) {
+      const dt = t - b;
+      if (dt >= 0 && dt < 0.3) {
+        const slot = Math.floor((b % 2.0) / (2.0 / cols));
+        if (slot === colIdx) lit = Math.max(lit, 1 - dt / 0.3);
+      }
+    }
+    ctx.fillStyle = lit > 0 ? col : "rgba(238,244,255,0.07)";
+    ctx.globalAlpha = lit > 0 ? 0.35 + 0.65 * lit * energy : 1;
+    ctx.fillRect(cx, cy, cell, cell);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawSpeakerRibbon(t, cy, hgt, col) {
+  // the voice section ribbon: mid-band driven "speech" waveform, mirrored
+  const N = 64, bw = (W - 140) / N;
+  for (let i = 0; i < N; i++) {
+    const v = MID(t + i * 0.008) * Math.abs(Math.sin(i * 0.7 + t * 1.5));
+    const bh = Math.max(6, v * hgt);
+    ctx.fillStyle = col;
+    ctx.globalAlpha = 0.85;
+    ctx.fillRect(70 + i * bw, cy - bh / 2, bw - 5, bh);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawGlitchBars(t, cy) {
+  // robot voice: horizontal glitch slices
+  for (let i = 0; i < 9; i++) {
+    const v = TREB(t + i * 0.01);
+    const w = 60 + v * 320, h = 10 + v * 26;
+    ctx.fillStyle = COL[i % 3];
+    ctx.globalAlpha = 0.5 + 0.5 * v;
+    ctx.fillRect(140 + (i % 3) * 280, cy - 120 + i * 30, w, h * 0.35);
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ---------------- captions ----------------
+const capEl = document.getElementById("cap");
+const caps = DATA.captions;
+let capCache = "";
+function updateCaption(t) {
+  const c = caps.find(cc => t >= cc.t - 0.15 && t < cc.t + cc.dur + 0.75);
+  if (!c) { if (capCache !== "") { capEl.innerHTML = ""; capCache = ""; } return; }
+  if (capCache === c.text + c.voice) {
+    // just update lit words
+    const words = capEl.children;
+    const nLit = clamp(Math.floor(((t - c.t) / Math.max(0.4, c.dur * 0.85)) * words.length), 0, words.length);
+    for (let i = 0; i < words.length; i++) words[i].className = i < nLit ? "w lit" : "w";
+    return;
+  }
+  capCache = c.text + c.voice;
+  capEl.className = c.character === "robot" ? "robot" : c.character === "giant" ? "giant"
+    : c.character === "whisper" ? "whisper" : "";
+  capEl.innerHTML = c.text.split(" ").map(w => `<span class="w">${w}</span>`).join(" ");
+  updateCaption(t);
+}
+
+// ---------------- seek ----------------
+const $ = (id) => document.getElementById(id);
+function seek(t) {
+  const sec = secAt(t);
+  $("prog").style.width = (t / 180 * 100).toFixed(2) + "%";
+  $("chip").textContent = sec.chip;
+
+  const show = (id, on) => $(id).classList.toggle("on", !!on);
+  show("void", sec.mode === "void" && t < 16.5);
+  show("codelayer", t >= 36.0 && t < 45.5);
+  $("titlecard").style.opacity = t >= 16.2 && t < 20.5 ? ease((t - 16.2) / 1.2) * (t < 19.8 ? 1 : 1 - (t - 19.8) / 0.7) : 0;
+
+  // boot text
+  if (sec.mode === "void" && t < 17) {
+    const lines = [
+      "> engine: headless_supercollider",
+      "> voices: 230 presets / 50 styles",
+      "> dream buffer: EMPTY",
+    ];
+    const typed = Math.floor((t - 1.0) * 14);
+    let total = ""; let left = typed;
+    for (const ln of lines) { if (left <= 0) break; const take = Math.min(left, ln.length); total += ln.slice(0, take) + "<br>"; left -= ln.length; }
+    $("boot-lines").innerHTML = total;
+    $("cur").style.opacity = (Math.floor(t * 2.2) % 2) ? 0 : 1;
+  }
+
+  // code sings
+  if (t >= 36.0 && t < 45.5) {
+    const lines = document.querySelectorAll("#code .ln");
+    lines.forEach((ln, i) => ln.classList.toggle("lit", t > 36.4 + i * 1.05));
+  }
+
+  // music montage cards
+  const cards = ["cty1", "cty2", "cty3", "cty4"].map($);
+  const cityIdx = t >= CUE.montage[0] && t < CUE.montage[1] ? 0 : t >= CUE.montage[1] && t < CUE.montage[2] ? 1 : t >= CUE.montage[2] && t < CUE.montage[3] ? 2 : t >= CUE.montage[3] ? 3 : -1;
+  cards.forEach((c, i) => {
+    const on = i === cityIdx;
+    c.style.opacity = on ? 1 : 0;
+    if (on) {
+      const enter = clamp((t - CUE.montage[i]) / 0.5, 0, 1);
+      c.querySelector(".city").style.transform = `translateY(${(1 - ease(enter)) * 40}px)`;
+      c.querySelector(".line").style.width = (ease(enter) * 260) + "px";
+    }
+  });
+
+  // voice cards
+  const vc = $("vcard");
+  if (sec.mode === "voice") {
+    const stage = t < 110.5 ? 0 : t < 116.6 ? 1 : t < 122.7 ? 2 : t < 128.2 ? 3 : t < 134.0 ? 4 : 5;
+    const cfg = [
+      { cls: "", head: "FOUND", badge: "VOICE · KOKORO-82M" },
+      { cls: "", head: "", badge: "VOICE · KOKORO-82M" },
+      { cls: "robotv", head: "WE SOUND LIKE THIS", badge: "VOICE · ROBOT" },
+      { cls: "giantv", head: "OR LIKE THIS", badge: "VOICE · GIANT" },
+      { cls: "whisperv", head: "OR SOFT, AND CLOSE", badge: "VOICE · WHISPER" },
+      { cls: "", head: "EVEN THE ROBOTS SING", badge: "VOICE · KOKORO-82M" },
+    ][stage];
+    vc.style.opacity = stage === 1 ? 0 : (1 - clamp((105 - t) / 1, 0, 1)) * (1 - clamp((t - 136) / 1, 0, 1));
+    vc.className = cfg.cls; $("vhead").textContent = cfg.head; $("vbadge").textContent = cfg.badge;
+  } else vc.style.opacity = 0;
+
+  show("dreamlayer", sec.mode === "dream" && t < 152);
+  $("endcard").style.opacity = t >= 168.5 ? ease((t - 168.5) / 1.4) : (t > 165 && t < 171 ? 0 : $("endcard").style.opacity * 0);
+  $("endcard").style.display = t >= 168.5 ? "flex" : "none";
+
+  updateCaption(t);
+
+  // -------- canvas --------
+  ctx.clearRect(0, 0, W, H);
+  const rms = RMS(t), bass = BASS(t), treb = TREB(t);
+
+  // background bloom reacting to energy
+  const g = ctx.createRadialGradient(W / 2, H * 0.44, 60, W / 2, H * 0.44, 780 + rms * 260);
+  const bgA = 0.05 + rms * 0.10;
+  g.addColorStop(0, `rgba(38, 70, 120, ${bgA})`);
+  g.addColorStop(1, "rgba(5,7,12,0)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  drawDust(t, rms);
+
+  if (sec.mode === "void") {
+    // single point of light, breathing
+    const cy = H * 0.44;
+    const born = ease((t - 0.4) / 3);
+    if (born > 0) {
+      const r = 3 + born * 3 + Math.sin(t * 1.6) * 1.5;
+      ctx.fillStyle = "#eef4ff";
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(W / 2, cy, r, 0, 6.2832); ctx.fill();
+      ctx.globalAlpha = 0.2 + 0.2 * Math.sin(t * 1.4);
+      ring(W / 2, cy, 0, 40 + born * 60 + Math.sin(t * 1.4) * 18, "#59e3ff", 0.5, 1.5);
+    }
+  }
+
+  if (sec.mode === "first") {
+    // expanding rings from each found tone
+    CUE.tones.forEach((tt, i) => {
+      const age = t - tt; if (age < 0) return;
+      const col = ["#59e3ff", "#ff5fd2", "#ffc65c"][i];
+      ring(W / 2, H * 0.44, age * 190, age * 190 + 26, col, clamp(1 - age / 2.4) * 0.8, 3 - i * 0.4);
+      if (age < 2.6) ring(W / 2, H * 0.44, age * 90, age * 90 + 14, col, clamp(0.4 - age / 8, 0, 0.4), 2);
+    });
+    // the living wave line
+    drawWaveLine(t, H * 0.44, 30 + rms * 120, "#59e3ff", 3);
+    if (t > 42.3) drawWaveLine(t, H * 0.44 + 26, 18 + rms * 70, "#ff5fd2", 2);
+    if (t > 43.0) drawWaveLine(t, H * 0.44 - 26, 12 + treb * 60, "#ffc65c", 2);
+  }
+
+  if (sec.mode === "world") {
+    drawSkyline(t, 47.2, 1, bass);
+    drawRain(52.3, 58.3, t, 1);
+    drawRain(52.3, 58.3, t, 0.5);   // density
+    drawSteps(61.0, t, 6);
+    if (t > 67.2) {
+      // city hum: horizontal eq bars along the skyline
+      drawSpeakerRibbon(t, H * 0.60, 120 + bass * 90, "rgba(89,227,255,0.75)");
+    }
+    if (t > 71.6) drawConfetti(71.6, t, 1);
+    drawWaveLine(t, H * 0.87, 16 + rms * 60, "rgba(238,244,255,0.35)", 1.5);
+  }
+
+  if (sec.mode === "music") {
+    // step grid + beat ring
+    const intro = clamp((t - 76.0) / 1.5, 0, 1);
+    if (intro > 0) drawBeatGrid(t, 90, H * 0.60, 16, 3, 34, "#59e3ff", 0.4 + rms);
+    // big beat circle
+    const pulse = 1 + bass * 0.16;
+    ctx.save(); ctx.translate(W / 2, H * 0.335); ctx.scale(pulse, pulse);
+    ctx.strokeStyle = "rgba(238,244,255,0.85)"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, 120 + rms * 90, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,95,210,0.65)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 150 + rms * 130, -1.6, -1.6 + bass * 6.28); ctx.stroke();
+    ctx.restore();
+    if (t >= 101.6) drawConfetti(101.6, t, 0.7);
+  }
+
+  if (sec.mode === "voice") {
+    // speaking ribbon
+    drawSpeakerRibbon(t, H * 0.46, 260, "rgba(238,244,255,0.9)");
+    drawSpeakerRibbon(t, H * 0.52, 140, "rgba(89,227,255,0.5)");
+    if (t >= 116.6 && t < 122.5) drawGlitchBars(t, H * 0.60);
+    if (t >= 122.7 && t < 128.1) {
+      // giant: slow enormous ring
+      const age = t - 122.7;
+      ring(W / 2, H * 0.60, age * 120, age * 120 + 40, "#ffc65c", clamp(1 - age / 5) * 0.8, 10);
+    }
+    if (t >= 128.2 && t < 134) {
+      // whisper: tiny sparkles
+      const r = prng(Math.floor(t * 8));
+      for (let i = 0; i < 14; i++) {
+        ctx.fillStyle = "#cfd8ff"; ctx.globalAlpha = 0.25 + r() * 0.5;
+        const x = 100 + r() * (W - 200), y = H * 0.55 + r() * 260;
+        ctx.fillRect(x, y, 3, 3);
+      }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  if (sec.mode === "dream") {
+    drawSkyline(t, 139.2, 1.08, bass);
+    drawWaveLine(t, H * 0.50, 40 + rms * 170, "#59e3ff", 3.5);
+    drawWaveLine(t, H * 0.50 - 34, 24 + treb * 90, "#ff5fd2", 2.2);
+    drawWaveLine(t, H * 0.50 + 34, 20 + rms * 100, "#ffc65c", 2.2);
+    // beat rings on the sub drop
+    if (t >= 151.6) {
+      const age = t - 151.6;
+      ring(W / 2, H * 0.5, age * 260, age * 260 + 50, "#eef4ff", clamp(1 - age / 3) * 0.7, 8 * (1 - age / 3));
+    }
+    // dream entry sweep
+    if (t >= 138.6 && t < 141.5) {
+      const a = (t - 138.6) / 3;
+      ring(W / 2, H * 0.5, a * 700, a * 700 + 90, "#59e3ff", (1 - a) * 0.5, 2);
+    }
+  }
+
+  if (sec.mode === "end") {
+    // final: skyline + applause + logo pulse
+    drawSkyline(t, 165.2, 0.7, bass * 0.7);
+    drawConfetti(165.6, t, 1);
+    if (t >= 170.3) {
+      const age = t - 170.3;
+      ring(W / 2, H * 0.42, age * 300, age * 300 + 60, "#ffc65c", clamp(1 - age / 4) * 0.8, 6);
+      ring(W / 2, H * 0.42, age * 180, age * 180 + 40, "#59e3ff", clamp(1 - age / 4) * 0.6, 4);
+    }
+    // fade everything gently in the last 2 s
+    if (t > 178) {
+      ctx.fillStyle = `rgba(5,7,12,${(t - 178) / 2 * 0.9})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+}
+
+window.seek = seek;
+</script>
+</body>
+</html>
