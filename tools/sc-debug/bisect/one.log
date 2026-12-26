@@ -1,0 +1,39 @@
+compiling class library...
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-z'
+WebEngineContext used before QtWebEngine::initialize() or OpenGL context creation failed.
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+	Found 867 primitives.
+	Compiling directory '/home/z/.local/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/SCClassLibrary'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/my-project/hyperframes/skills/sound-design/scripts/sc'
+	numentries = 1298325 / 20483810 = 0.063
+	5965 method selectors, 3434 classes
+	method table size 21243800 bytes, big table size 163870480
+	Number of Symbols 16176
+	Byte Code Size 520794
+	compiled 573 files in 0.21 seconds
+
+Info: 4 methods are currently overwritten by extensions. To see which, execute:
+MethodOverride.printAll
+
+compile done
+localhost : setting clientID to 0.
+internal : setting clientID to 0.
+Couldn't set realtime scheduling priority 1: Operation not permitted
+Class tree inited in 0.01 seconds
+
+
+*** Welcome to SuperCollider 3.13.0. *** For help type ctrl-c ctrl-h (Emacs) or :SChelp (vim) or ctrl-U (sced/gedit).
+Couldn't set realtime scheduling priority 1: Operation not permitted
+OK-1
+cleaning up OSC

@@ -1,0 +1,168 @@
+compiling class library...
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-z'
+WebEngineContext used before QtWebEngine::initialize() or OpenGL context creation failed.
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+	Found 867 primitives.
+	Compiling directory '/home/z/.local/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/SCClassLibrary'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/my-project/hyperframes/skills/sound-design/scripts/sc'
+	numentries = 1298325 / 20483810 = 0.063
+	5965 method selectors, 3434 classes
+	method table size 21243800 bytes, big table size 163870480
+	Number of Symbols 16176
+	Byte Code Size 520794
+	compiled 573 files in 0.22 seconds
+
+Info: 4 methods are currently overwritten by extensions. To see which, execute:
+MethodOverride.printAll
+
+compile done
+localhost : setting clientID to 0.
+internal : setting clientID to 0.
+Couldn't set realtime scheduling priority 1: Operation not permitted
+Class tree inited in 0.01 seconds
+
+
+*** Welcome to SuperCollider 3.13.0. *** For help type ctrl-c ctrl-h (Emacs) or :SChelp (vim) or ctrl-U (sced/gedit).
+Couldn't set realtime scheduling priority 1: Operation not permitted
+STEP1-CREATE
+ERROR: Primitive '_BasicNew' failed.
+Index not an Integer
+RECEIVER:
+class Array (0x5642df4193c0) {
+  instance variables [19]
+    name : Symbol 'Array'
+    nextclass : instance of Meta_Array2D (0x5642e09dbbc0, size=19, set=5)
+    superclass : Symbol 'ArrayedCollection'
+    subclasses : nil
+    methods : instance of Array (0x5642e0a7e6c0, size=50, set=6)
+    instVarNames : nil
+    classVarNames : nil
+    iprototype : nil
+    cprototype : nil
+    constNames : nil
+    constValues : nil
+    instanceFormat : Integer 1
+    instanceFlags : Integer 0
+    classIndex : Integer 1715
+    classFlags : Integer 3
+    maxSubclassIndex : Integer 1715
+    filenameSymbol : Symbol '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/SCClassLibrary/Common/Collections/Array.sc'
+    charPos : Integer 0
+    classVarIndex : Integer 5
+}
+PATH: repro.scd
+
+PROTECTED CALL STACK:
+	Meta_MethodError:new	0x5642dfcc8980
+		arg this = PrimitiveFailedError
+		arg what = Index not an Integer
+		arg receiver = Array
+	Meta_PrimitiveFailedError:new	0x5642dfce12c0
+		arg this = PrimitiveFailedError
+		arg receiver = Array
+	Object:primitiveFailed	0x5642df7c1bc0
+		arg this = Array
+	Meta_Collection:fill	0x5642e09cc900
+		arg this = Array
+		arg size = an UnaryOpUGen
+		arg function = a Function
+		var obj = nil
+	Meta_Mix:fill	0x5642dfa9a2c0
+		arg this = Mix
+		arg n = an UnaryOpUGen
+		arg function = a Function
+		var array = nil
+	a FunctionDef	0x5642e18a5848
+		sourceCode = "{ |strikes = 1|
+        var sig = Mix.fill(strikes.asInteger, { |i|
+                DelayL.ar(SinOsc.ar(830), 12, i)
+        });
+        Out.ar(0, sig);
+}"
+		arg strikes = an OutputProxy
+		var sig = nil
+	SynthDef:buildUgenGraph	0x5642e0fbf780
+		arg this = a SynthDef
+		arg func = a Function
+		arg rates = nil
+		arg prependArgs = [  ]
+		var result = nil
+		var saveControlNames = nil
+	a FunctionDef	0x5642e0fbdd00
+		sourceCode = "<an open Function>"
+	Function:prTry	0x5642dff653c0
+		arg this = a Function
+		var result = nil
+		var thread = a Thread
+		var next = a Function
+		var wasInProtectedFunc = true
+	Function:protect	0x5642dff64940
+		arg this = a Function
+		arg handler = a Function
+		var result = nil
+	SynthDef:build	0x5642e0fbd940
+		arg this = a SynthDef
+		arg ugenGraphFunc = a Function
+		arg rates = nil
+		arg prependArgs = nil
+	a FunctionDef	0x5642e18a03f8
+		sourceCode = "{ |strikes = 1|
+        var sig = Mix.fill(strikes.asInteger, { |i|
+                DelayL.ar(SinOsc.ar(830), 12, i)
+        });
+        Out.ar(0, sig);
+});
+\"STEP2-CREATED\".postln;
+d.add;
+\"STEP3-ADDED\".postln;
+0.exit;
+ "
+		var d = nil
+	a FunctionDef	0x5642dfbed4c0
+		sourceCode = "<an open Function>"
+	Function:prTry	0x5642dff653c0
+		arg this = a Function
+		var result = nil
+		var thread = a Thread
+		var next = nil
+		var wasInProtectedFunc = false
+	
+CALL STACK:
+	MethodError:reportError
+		arg this = <instance of PrimitiveFailedError>
+	Nil:handleError
+		arg this = nil
+		arg error = <instance of PrimitiveFailedError>
+	Thread:handleError
+		arg this = <instance of Thread>
+		arg error = <instance of PrimitiveFailedError>
+	Object:throw
+		arg this = <instance of PrimitiveFailedError>
+	Function:protect
+		arg this = <instance of Function>
+		arg handler = <instance of Function>
+		var result = <instance of PrimitiveFailedError>
+	Interpreter:executeFile
+		arg this = <instance of Interpreter>
+		arg pathName = "repro.scd"
+		arg args = [*0]
+		var result = nil
+		var saveExecutingPath = nil
+	Process:interpretCmdLine
+		arg this = <instance of Main>
+^^ The preceding error dump is for ERROR: Primitive '_BasicNew' failed.
+Index not an Integer
+RECEIVER: Array
+
+

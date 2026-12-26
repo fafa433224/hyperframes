@@ -1,0 +1,252 @@
+compiling class library...
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-z'
+WebEngineContext used before QtWebEngine::initialize() or OpenGL context creation failed.
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+	Found 867 primitives.
+	Compiling directory '/home/z/.local/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/SCClassLibrary'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/my-project/hyperframes/skills/sound-design/scripts/sc'
+	numentries = 1298325 / 20483810 = 0.063
+	5965 method selectors, 3434 classes
+	method table size 21243800 bytes, big table size 163870480
+	Number of Symbols 16176
+	Byte Code Size 520794
+	compiled 573 files in 0.20 seconds
+
+Info: 4 methods are currently overwritten by extensions. To see which, execute:
+MethodOverride.printAll
+
+compile done
+localhost : setting clientID to 0.
+internal : setting clientID to 0.
+Couldn't set realtime scheduling priority 1: Operation not permitted
+Class tree inited in 0.01 seconds
+
+
+*** Welcome to SuperCollider 3.13.0. *** For help type ctrl-c ctrl-h (Emacs) or :SChelp (vim) or ctrl-U (sced/gedit).
+Couldn't set realtime scheduling priority 1: Operation not permitted
+TRY cityDay
+  OK cityDay
+TRY cityNight
+  OK cityNight
+TRY marketCrowd
+  OK marketCrowd
+TRY officeAmb
+  OK officeAmb
+TRY swampNight
+  OK swampNight
+TRY avalancheEvt
+  OK avalancheEvt
+TRY earthquakeTex
+  OK earthquakeTex
+TRY volcanoRumble
+  OK volcanoRumble
+TRY tornadoTex
+  OK tornadoTex
+TRY rainWindow
+  OK rainWindow
+TRY rainMetalRoof
+  OK rainMetalRoof
+TRY rainForest
+  OK rainForest
+TRY torch
+  OK torch
+TRY campfire
+  OK campfire
+TRY bonfire
+  OK bonfire
+TRY helicopterTex
+  OK helicopterTex
+TRY trainPassTex
+  OK trainPassTex
+TRY jackhammerBurst
+  OK jackhammerBurst
+TRY powerDrill
+  OK powerDrill
+TRY bubblesTex
+  OK bubblesTex
+TRY doorCreak
+  OK doorCreak
+TRY doorSlam
+  OK doorSlam
+TRY doorMetal
+  OK doorMetal
+TRY doorElevator
+  OK doorElevator
+TRY airlockEvt
+  OK airlockEvt
+TRY matchStrike
+  OK matchStrike
+TRY sprayCan
+  OK sprayCan
+TRY cameraShutter
+  OK cameraShutter
+TRY pageFlip
+  OK pageFlip
+TRY coinDrop
+  OK coinDrop
+TRY cashRegister
+  OK cashRegister
+TRY phoneRing
+  OK phoneRing
+TRY doorbell
+  OK doorbell
+TRY clockChime
+ERROR: Primitive '_BasicNew' failed.
+Index not an Integer
+RECEIVER:
+class Array (0x5613347303c0) {
+  instance variables [19]
+    name : Symbol 'Array'
+    nextclass : instance of Meta_Array2D (0x561335cf3740, size=19, set=5)
+    superclass : Symbol 'ArrayedCollection'
+    subclasses : nil
+    methods : instance of Array (0x561335d96240, size=50, set=6)
+    instVarNames : nil
+    classVarNames : nil
+    iprototype : nil
+    cprototype : nil
+    constNames : nil
+    constValues : nil
+    instanceFormat : Integer 1
+    instanceFlags : Integer 0
+    classIndex : Integer 1715
+    classFlags : Integer 3
+    maxSubclassIndex : Integer 1715
+    filenameSymbol : Symbol '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/SCClassLibrary/Common/Collections/Array.sc'
+    charPos : Integer 0
+    classVarIndex : Integer 5
+}
+PATH: defs-one-by-one.scd
+
+PROTECTED CALL STACK:
+	Meta_MethodError:new	0x561334fe0500
+		arg this = PrimitiveFailedError
+		arg what = Index not an Integer
+		arg receiver = Array
+	Meta_PrimitiveFailedError:new	0x561334ff8e40
+		arg this = PrimitiveFailedError
+		arg receiver = Array
+	Object:primitiveFailed	0x561334ad9740
+		arg this = Array
+	Meta_Collection:fill	0x561335ce4480
+		arg this = Array
+		arg size = an UnaryOpUGen
+		arg function = a Function
+		var obj = nil
+	Meta_Mix:fill	0x561334db1e40
+		arg this = Mix
+		arg n = an UnaryOpUGen
+		arg function = a Function
+		var array = nil
+	a FunctionDef	0x5613362420c0
+		sourceCode = "{ |amp = 0.5, pan = 0, out = 2, revBus = 4,
+                                dlyBus = 6, rev = 0.45, dly = 0, gainDb = 0, strikes = 1|
+                var strike, sig;
+                // Westminster-ish strike with wooden hammer
+                strike = SinOsc.ar(830) * EnvGen.ar(Env.perc(0.002, 1.8, 1, -3));
+                strike = strike + (SinOsc.ar(1660) * EnvGen.ar(Env.perc(0.002, 1.1, 0.3, -3)));
+                strike = strike + (BPF.ar(WhiteNoise.ar, 2400, 2) * EnvGen.ar(Env.perc(0.0...etc..."
+		arg amp = an OutputProxy
+		arg pan = an OutputProxy
+		arg out = an OutputProxy
+		arg revBus = an OutputProxy
+		arg dlyBus = an OutputProxy
+		arg rev = an OutputProxy
+		arg dly = an OutputProxy
+		arg gainDb = an OutputProxy
+		arg strikes = an OutputProxy
+		var strike = a BinaryOpUGen
+		var sig = nil
+	SynthDef:buildUgenGraph	0x5613362d7300
+		arg this = a SynthDef
+		arg func = a Function
+		arg rates = nil
+		arg prependArgs = [  ]
+		var result = nil
+		var saveControlNames = nil
+	a FunctionDef	0x5613362d5880
+		sourceCode = "<an open Function>"
+	Function:prTry	0x56133527cf40
+		arg this = a Function
+		var result = nil
+		var thread = a Thread
+		var next = a Function
+		var wasInProtectedFunc = true
+	Function:protect	0x56133527c4c0
+		arg this = a Function
+		arg handler = a Function
+		var result = nil
+	SynthDef:build	0x5613362d54c0
+		arg this = a SynthDef
+		arg ugenGraphFunc = a Function
+		arg rates = nil
+		arg prependArgs = nil
+	a FunctionDef	0x561336bda5b8
+		sourceCode = "{ |n|
+        (\"TRY \" ++ n).postln;
+        HFSfxWorld.perform(n);
+        (\"  OK \" ++ n).postln;
+}"
+		arg n = clockChime
+	ArrayedCollection:do	0x561335d89d00
+		arg this = [ cityDay, cityNight, marketCrowd, officeAmb, swampNight, avalancheEvt, earthquakeTex, volcanoRumble, tornadoTex, rainWindow, rainMetalRoof, rainForest, torch, campfire, bonfire, helicopterTex, trainPassTex, jackhammerBurst, powerDrill, bubblesTex, doorCreak, doorSlam, doorMetal, doorElevator, airlockEvt, matchStrike, sprayCan, cameraShutter, pageFlip, coinDrop, cashRegister, phoneRing, doorbell, clockChime, windChime, iceCrack, glassClink, swordUnsheathe, crowdGaspEvt, step, hoof, carPass, railSqueal, rumb...etc...
+		arg function = a Function
+		var i = 33
+	a FunctionDef	0x561336bda948
+		sourceCode = "{ |n|
+        (\"TRY \" ++ n).postln;
+        HFSfxWorld.perform(n);
+        (\"  OK \" ++ n).postln;
+};
+\"ALL-DEFS-OK\".postln;
+0.exit;
+ "
+		var names = [ cityDay, cityNight, marketCrowd, officeAmb, swampNight, avalancheEvt, earthquakeTex, volcanoRumble, tornadoTex, rainWindow, rainMetalRoof, rainForest, torch, campfire, bonfire, helicopterTex, trainPassTex, jackhammerBurst, powerDrill, bubblesTex, doorCreak, doorSlam, doorMetal, doorElevator, airlockEvt, matchStrike, sprayCan, cameraShutter, pageFlip, coinDrop, cashRegister, phoneRing, doorbell, clockChime, windChime, iceCrack, glassClink, swordUnsheathe, crowdGaspEvt, step, hoof, carPass, railSqueal, rumb...etc...
+	a FunctionDef	0x561334f05040
+		sourceCode = "<an open Function>"
+	Function:prTry	0x56133527cf40
+		arg this = a Function
+		var result = nil
+		var thread = a Thread
+		var next = nil
+		var wasInProtectedFunc = false
+	
+CALL STACK:
+	MethodError:reportError
+		arg this = <instance of PrimitiveFailedError>
+	Nil:handleError
+		arg this = nil
+		arg error = <instance of PrimitiveFailedError>
+	Thread:handleError
+		arg this = <instance of Thread>
+		arg error = <instance of PrimitiveFailedError>
+	Object:throw
+		arg this = <instance of PrimitiveFailedError>
+	Function:protect
+		arg this = <instance of Function>
+		arg handler = <instance of Function>
+		var result = <instance of PrimitiveFailedError>
+	Interpreter:executeFile
+		arg this = <instance of Interpreter>
+		arg pathName = "defs-one-by-one.scd"
+		arg args = [*0]
+		var result = nil
+		var saveExecutingPath = nil
+	Process:interpretCmdLine
+		arg this = <instance of Main>
+^^ The preceding error dump is for ERROR: Primitive '_BasicNew' failed.
+Index not an Integer
+RECEIVER: Array
+
+

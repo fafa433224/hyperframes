@@ -1,0 +1,132 @@
+compiling class library...
+QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-z'
+WebEngineContext used before QtWebEngine::initialize() or OpenGL context creation failed.
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+Qt WebEngine resources not found at /usr/share/qt5/resources. Trying parent directory...
+Qt WebEngine resources not found at /usr/share/qt5. Trying application directory...
+Installed Qt WebEngine locales directory not found at location /usr/share/qt5/translations/qtwebengine_locales. Trying application directory...
+Qt WebEngine locales directory not found at location /home/z/.local/share/hyperframes/sc/usr/lib/x86_64-linux-gnu/qt5/libexec/qtwebengine_locales. Trying fallback directory... Translations MAY NOT not be correct.
+Path override failed for key ui::DIR_LOCALES and path '/home/z/.QtWebEngineProcess'
+	Found 867 primitives.
+	Compiling directory '/home/z/.local/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/SCClassLibrary'
+	Compiling directory '/home/z/.local/share/hyperframes/sc/usr/share/SuperCollider/Extensions'
+	Compiling directory '/home/z/my-project/hyperframes/skills/sound-design/scripts/sc'
+	numentries = 1298325 / 20483810 = 0.063
+	5965 method selectors, 3434 classes
+	method table size 21243800 bytes, big table size 163870480
+	Number of Symbols 16176
+	Byte Code Size 520794
+	compiled 573 files in 0.21 seconds
+
+Info: 4 methods are currently overwritten by extensions. To see which, execute:
+MethodOverride.printAll
+
+compile done
+localhost : setting clientID to 0.
+internal : setting clientID to 0.
+Couldn't set realtime scheduling priority 1: Operation not permitted
+Class tree inited in 0.01 seconds
+
+
+*** Welcome to SuperCollider 3.13.0. *** For help type ctrl-c ctrl-h (Emacs) or :SChelp (vim) or ctrl-U (sced/gedit).
+Couldn't set realtime scheduling priority 1: Operation not permitted
+ERROR: Message 'helicopterTex' not understood.
+RECEIVER:
+Instance of Interpreter {    (0x563596adb828, gc=70, fmt=00, flg=00, set=05)
+  instance variables [30]
+    cmdLine : "thisProcess.interpreter.executeFile("g5.scd")"
+    context : Frame (0x563596adba58) of Interpreter:functionCompileContext
+    a : nil
+    b : nil
+    c : nil
+    d : nil
+    e : nil
+    f : nil
+    g : nil
+    h : nil
+    i : nil
+    j : nil
+    k : nil
+    l : nil
+    m : nil
+    n : nil
+    o : nil
+    p : nil
+    q : nil
+    r : nil
+    s : instance of Server (0x563596af0a08, size=31, set=5)
+    t : nil
+    u : nil
+    v : nil
+    w : nil
+    x : nil
+    y : nil
+    z : nil
+    codeDump : nil
+    preProcessor : nil
+}
+ARGS:
+PATH: g5.scd
+
+PROTECTED CALL STACK:
+	Meta_MethodError:new	0x563596d94800
+		arg this = DoesNotUnderstandError
+		arg what = nil
+		arg receiver = an Interpreter
+	Meta_DoesNotUnderstandError:new	0x563596da75c0
+		arg this = DoesNotUnderstandError
+		arg receiver = an Interpreter
+		arg selector = helicopterTex
+		arg args = [  ]
+	Object:doesNotUnderstand	0x56359688e4c0
+		arg this = an Interpreter
+		arg selector = helicopterTex
+		arg args = nil
+	a FunctionDef	0x563598985568
+		sourceCode = "var x = [this.helicopterTex, this.trainPassTex, this.jackhammerBurst, this.powerDrill, this.bubblesTex];
+(\"group5 count: \" ++ x.size).postln;
+\"G5-OK\".postln;
+0.exit;
+ "
+		var x = nil
+	a FunctionDef	0x563596cb9340
+		sourceCode = "<an open Function>"
+	Function:prTry	0x563597031240
+		arg this = a Function
+		var result = nil
+		var thread = a Thread
+		var next = nil
+		var wasInProtectedFunc = false
+	
+CALL STACK:
+	DoesNotUnderstandError:reportError
+		arg this = <instance of DoesNotUnderstandError>
+	Nil:handleError
+		arg this = nil
+		arg error = <instance of DoesNotUnderstandError>
+	Thread:handleError
+		arg this = <instance of Thread>
+		arg error = <instance of DoesNotUnderstandError>
+	Object:throw
+		arg this = <instance of DoesNotUnderstandError>
+	Function:protect
+		arg this = <instance of Function>
+		arg handler = <instance of Function>
+		var result = <instance of DoesNotUnderstandError>
+	Interpreter:executeFile
+		arg this = <instance of Interpreter>
+		arg pathName = "g5.scd"
+		arg args = [*0]
+		var result = nil
+		var saveExecutingPath = nil
+	Process:interpretCmdLine
+		arg this = <instance of Main>
+^^ ERROR: Message 'helicopterTex' not understood.
+RECEIVER: an Interpreter
+
+

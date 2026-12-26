@@ -1,0 +1,5 @@
+includePaths:
+    - /home/z/sc-root/usr/share/SuperCollider/SCClassLibrary
+    - /home/z/sc-root/usr/share/SuperCollider/Extensions
+    - /home/z/my-project/hyperframes/skills/sound-design/scripts/sc
+excludePaths: []
