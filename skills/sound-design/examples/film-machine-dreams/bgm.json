@@ -1,0 +1,17 @@
+{
+  "style": "ambient",
+  "beats": [
+    { "start": 0,   "dur": 20,  "energy": 0.22, "style": "ambient" },
+    { "start": 20,  "dur": 27,  "energy": 0.42, "style": "minimal_pulse" },
+    { "start": 47,  "dur": 28,  "energy": 0.45, "style": "neon_city" },
+    { "start": 75,  "dur": 7,   "energy": 0.5,  "style": "kpop" },
+    { "start": 82,  "dur": 5,   "energy": 0.7,  "style": "trap" },
+    { "start": 87,  "dur": 5,   "energy": 0.8,  "style": "amapiano" },
+    { "start": 92,  "dur": 5,   "energy": 0.8,  "style": "tango" },
+    { "start": 97,  "dur": 8,   "energy": 0.95, "style": "balkan_brass" },
+    { "start": 105, "dur": 34,  "energy": 0.35, "style": "lofi" },
+    { "start": 139, "dur": 13,  "energy": 0.4,  "style": "cinematic" },
+    { "start": 152, "dur": 13,  "energy": 0.85, "style": "epic_trailer" },
+    { "start": 165, "dur": 15,  "energy": 0.55, "style": "triumphant" }
+  ]
+}
