@@ -23,7 +23,7 @@ HFSfxSci {
         }
 
         *catalog {
-                ^HFSfx.catalog ++ HFSfxNature.names ++ this.names
+                ^HFSfx.catalog ++ HFSfxNature.names ++ this.names ++ HFSfxWorld.names
         }
 
         // ---- router ------------------------------------------------------------
@@ -67,8 +67,14 @@ HFSfxSci {
                         \sad_fall, { this.sadFall(score, time, a) },
                         \hero_land, { this.heroLand(score, time, a) },
                         \soul_choir_sw, { score.instr(\hf_spec_vocode, time, a) },
-                        // fall through to the classic routers
-                        { HFSfx.event(score, time, name, a) }
+                        // fall through: the world layer, then the classic routers
+                        {
+                                if(HFSfxWorld.handles(name.asSymbol)) {
+                                        HFSfxWorld.event(score, time, name, a)
+                                } {
+                                        HFSfx.event(score, time, name, a)
+                                }
+                        }
                 )
         }
 
@@ -214,7 +220,7 @@ HFSfxSci {
                         var env, saws, sub, sig;
                         env = EnvGen.ar(Env.perc(0.01, dur, 1, 2.5), 1, amp, doneAction: 2);
                         saws = Mix.ar((1..5).collect { |i|
-                                Saw.ar(freq * i * LFNoise2.kr(0.3).range(0.998, 1.002), 1/(i * 1.4)) });
+                                Saw.ar(freq * i * LFNoise1.kr(0.3).range(0.998, 1.002), 1/(i * 1.4)) });
                         sub = SinOsc.ar(freq * 0.5);
                         sig = (saws * 0.6 + sub * 0.5) * env * (gainDb.dbamp);
                         sig = LPF.ar(sig, 2600);
@@ -391,7 +397,7 @@ HFSfxSci {
                         out = 2, revBus = 4, rev = 0.45, gainDb = 0|
                         var env, boil, sig;
                         env = EnvGen.ar(Env.linen(0.6, dur - 1.2 max: 0.2, 0.8), 1, amp, doneAction: 2);
-                        boil = BPF.ar(BrownNoise.ar, LFNoise2.kr(0.6).range(280, 900), 9)
+                        boil = BPF.ar(BrownNoise.ar, LFNoise1.kr(0.6).range(280, 900), 9)
                                 + (BPF.ar(WhiteNoise.ar, 2400, 4) * 0.4);
                         sig = boil * env * (gainDb.dbamp) * 1.8;
                         Out.ar(out, Pan2.ar(sig, pan));

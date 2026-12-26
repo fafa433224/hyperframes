@@ -39,17 +39,27 @@ HFFX {
                                 Out.ar(outBus, sig * wet * 0.42);
                         }, [\ir, \ir, nil, nil, nil, nil, nil]),
 
+                        // Studio master v2 — the "sounds good on a phone speaker" chain.
+                        // Order matters: rumble cut -> bass mono (phone-safe low end) ->
+                        // stereo width above the mono band -> multiband warmth -> tonal
+                        // tilt -> air exciter (harmonic sheen) -> glue comp -> soft clip
+                        // -> safety limiter.
                         SynthDef(\hf_master, { |inBus = 2, outBus = 0, drive = 0.1, tilt = 0.15,
-                                level = 1.0, width = 0.12, mbDrive = 0.0|
-                                var sig, mid, side, low, high, midBand, lowGain, midGain, highGain;
+                                level = 1.0, width = 0.12, mbDrive = 0.0, air = 0.5, monoFreq = 110|
+                                var sig, mid, side, lowMono, midHigh, sideHigh, wide;
+                                var low, high, midBand, lowGain, midGain, highGain;
+                                var airBand, sat;
                                 sig = In.ar(inBus, 2);
                                 // 1. rumble/DC control
-                                sig = HPF.ar(sig, 22);
-                                // 2. mid/side widening (subtle; mono-safe)
+                                sig = HPF.ar(sig, 24);
+                                // 2. bass mono under monoFreq — tight, translation-proof low end
                                 mid = (sig[0] + sig[1]) * 0.5;
                                 side = (sig[0] - sig[1]) * 0.5;
-                                side = LPF.ar(HPF.ar(side, 160), 9000) * (1 + (width * 1.5));
-                                sig = [mid + side, mid - side];
+                                lowMono = LPF.ar(mid, monoFreq);
+                                midHigh = HPF.ar(mid, monoFreq);
+                                sideHigh = HPF.ar(side, monoFreq);
+                                wide = sideHigh * (1 + (width * 1.5));
+                                sig = [lowMono + midHigh + wide, lowMono + midHigh - wide];
                                 // 3. multiband shape: crossover by subtraction
                                 low = LPF.ar(sig, 250);
                                 high = HPF.ar(sig, 3500);
@@ -63,12 +73,23 @@ HFFX {
                                 sig = (low + midBand + high) * 0.9;
                                 // 4. gentle tonal tilt: airy top + solid low end
                                 sig = BHiShelf.ar(BLowShelf.ar(sig, 240, 0.5, tilt.max(0)), 5500, 0.5, tilt * 0.8);
-                                // 5. glue compression (subtle 2:1 over -12 dB)
+                                // 5. air exciter: generated harmonics above 6.5 kHz —
+                                //    presence and detail on small speakers, sheen on big ones
+                                airBand = HPF.ar(sig, 6500);
+                                airBand = (airBand * 2.2).tanh * 0.55;
+                                sig = sig + (airBand * air * 0.35);
+                                // 6. glue compression (subtle 2:1 over -12 dB)
                                 sig = Compander.ar(sig, sig, 0.25, 1.0, 0.5, 0.012, 0.18);
-                                // 6. safety limiter at -0.5 dBFS
+                                // 7. soft clip warmth — the last dB of analog-style density.
+                                //    Asymmetric material rectifies slightly under tanh, so a
+                                //    LeakDC right after keeps the output mean-centered.
+                                sat = (sig * 1.06).tanh * 0.94;
+                                sig = sig + ((sat - sig) * 0.7);
+                                sig = LeakDC.ar(sig, 0.995);
+                                // 8. safety limiter at -0.5 dBFS
                                 sig = Limiter.ar(sig * level, 0.944, 0.008);
                                 Out.ar(outBus, sig);
-                        }, [\ir, \ir, nil, nil, nil, nil, nil])
+                        }, [\ir, \ir, nil, nil, nil, nil, nil, nil, nil])
                 ]
         }
 }

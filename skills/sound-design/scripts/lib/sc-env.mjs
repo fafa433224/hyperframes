@@ -171,12 +171,27 @@ export function findSC() {
   return fromPath() || fromCommon();
 }
 
+/** The user's SuperCollider Extensions dir, if one exists (where install-quarks.sh
+ *  links the pure-class libraries: ATK, Vowel, Feedback, BatLib, MathLib). */
+export function userExtensions() {
+  const home = process.env.HOME || process.env.USERPROFILE || "";
+  if (!home) return "";
+  const candidates = [
+    join(home, ".local", "share", "SuperCollider", "Extensions"),                       // Linux
+    join(home, "Library", "Application Support", "SuperCollider", "Extensions"),        // macOS
+    join(home, "AppData", "Local", "SuperCollider", "Extensions"),                      // Windows
+  ];
+  return candidates.find((d) => existsSync(d)) || "";
+}
+
 /** Write a sclang config (YAML) that includes the HFSound classes plus the
  *  installation's own class library. Returns the temp config path. */
 export function sclangConfig(sc, hfScDir) {
   const includePaths = [];
   if (sc.classLibrary) includePaths.push(sc.classLibrary);
   if (sc.extensions) includePaths.push(sc.extensions);
+  const userExts = userExtensions();
+  if (userExts) includePaths.push(userExts);
   includePaths.push(hfScDir);
   const dir = mkdtempSync(join(tmpdir(), "hf-sc-"));
   const file = join(dir, "sclang_conf.yaml");

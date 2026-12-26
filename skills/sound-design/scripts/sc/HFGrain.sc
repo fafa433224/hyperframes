@@ -87,7 +87,7 @@ HFGrain {
                                 var trig = Impulse.ar(0);
                                 var env = EnvGen.ar(Env.perc(dur * 0.3, dur * 0.7), trig, doneAction: 2);
                                 var g = GrainSin.ar(1, trig, dur, freq,
-                                        LFNoise2.kr(0.9), -1, 512, 0.5);
+                                        LFNoise1.kr(0.9), -1, 512, 0.5);
                                 var sig = g * env * amp * (gainDb.dbamp);
                                 Out.ar(out, Pan2.ar(sig, pan));
                                 Out.ar(revBus, Pan2.ar(sig, pan) * rev * 0.5);
@@ -103,7 +103,7 @@ HFGrain {
                                 var trig = Impulse.ar(dens);
                                 var oct = TIRand.ar(0, octaves.asInteger, trig);
                                 var g = GrainSin.ar(1, trig, 0.4, freq * (2 ** oct),
-                                        LFNoise2.kr(1.3), -1, 512, 0.5);
+                                        LFNoise1.kr(1.3), -1, 512, 0.5);
                                 var sig = g * env * amp * (gainDb.dbamp);
                                 Out.ar(out, Pan2.ar(sig, pan));
                                 Out.ar(revBus, Pan2.ar(sig, pan) * rev * 0.5);
@@ -115,7 +115,7 @@ HFGrain {
                                 out = 2, revBus = 4, rev = 0.55, dlyBus = 6, dly = 0.1, gainDb = 0|
                                 var env = EnvGen.ar(Env.linen(1.5, dur - 3 max: 0.2, 1.5), doneAction: 2);
                                 var trig = Impulse.ar(11);
-                                var idx = LFNoise2.kr(0.23).range(0.5, 2.4);
+                                var idx = LFNoise1.kr(0.23).range(0.5, 2.4);
                                 var g = GrainFM.ar(1, trig, 0.5, freq, freq * 1.503, idx, 0, -1, 512);
                                 var sig = g * env * amp * (gainDb.dbamp);
                                 Out.ar(out, Pan2.ar(sig, pan));
@@ -143,10 +143,10 @@ HFGrain {
                                 out = 2, revBus = 4, rev = 0.5, dlyBus = 6, dly = 0.1, gainDb = 0|
                                 var env = EnvGen.ar(Env.linen(1.0, dur - 2 max: 0.2, 1.0), doneAction: 2);
                                 var trig = Impulse.ar(density);
-                                var pos = LFNoise2.kr(0.4).range(0, posJit)
+                                var pos = LFNoise1.kr(0.4).range(0, posJit)
                                         + (LFSaw.kr((1 / bufDur) / rate).range(0, 1 - posJit));
                                 var g = GrainBuf.ar(1, trig, grainDur, buf, rate, pos,
-                                        4, LFNoise2.kr(0.5), -1, 512);
+                                        4, LFNoise1.kr(0.5), -1, 512);
                                 var sig = g * env * amp * (gainDb.dbamp);
                                 Out.ar(out, Pan2.ar(sig, pan));
                                 Out.ar(revBus, Pan2.ar(sig, pan) * rev * 0.5);
@@ -161,7 +161,7 @@ HFGrain {
                                 dens = 0.5, tex = 0.5, sz = 0.5|
                                 var env = EnvGen.ar(Env.linen(0.8, dur - 1.6 max: 0.2, 0.8), doneAction: 2);
                                 var src = { var t = Impulse.ar(dens * 24 + 2);
-                                        GrainSin.ar(1, t, 0.12, freq * LFNoise2.kr(0.3).range(0.98, 1.02), 0, -1, 256, 0.5) }.sum;
+                                        GrainSin.ar(1, t, 0.12, freq * LFNoise1.kr(0.3).range(0.98, 1.02), 0, -1, 256, 0.5) }.sum;
                                 var sig = MiClouds.ar([src], pit: ((freq / 440).log2 * 12), pos: 0.5, size: sz,
                                         dens: dens, tex: tex, drywet: 1.0, spread: 0.6);
                                 sig = sig * env * amp * (gainDb.dbamp);

@@ -34,17 +34,28 @@ external/mi-UGens         Mutable Instruments ports (Clouds, Rings, Braids...)
 external/atk-sc3          Ambisonic Toolkit classes (first-order spatial audio)
 external/atk-kernels       ATK reverb/encoder kernels (FOA)
 external/atk-matrices      ATK decoder matrices (FOA)
+external/Vowel             formant synthesis quark (Vowel(\a, \bass) on any source)
+external/Feedback          feedback-network quark (Fb, Fb1_O... — loops the graph forbids)
+external/BatLib            live-coding utilities (StageLimiter, Executor...)
+external/MathLib           math extensions (Sum3, interpolation, distributions)
 ```
 
 The HFSound engines run on core UGens alone; plugins only add flavors, and the
 registry (`HFRegistry.available`) gates every optional voice so nothing ever
-fails on a stock install. The ATK is available for agents that want ambisonic
-spatialization in custom patches; the vendored classes compile on SC 3.13 and
-find their kernels/matrices when deployed with `install-quarks` (below).
+fails on a stock install. The ATK, Vowel, Feedback, BatLib and MathLib are
+available for custom patches (see `references/freehand.md`); the pure-class
+quarks compile on SC 3.13 and deploy with `install-quarks` (below).
 
 ```bash
-bash scripts/install-quarks.sh   # deploys ATK classes + kernels into the user tree
+bash scripts/install-quarks.sh   # ATK classes + kernels + Vowel/Feedback/BatLib/MathLib
+bash scripts/build-plugins.sh    # optional: compile sc3-plugins + mi-UGens from source
+bash scripts/install-tts.sh      # optional: the Kokoro voice (Kokoro-82M ONNX int8)
 ```
+
+- **Kokoro TTS**: `pip install --user kokoro-onnx` + 142 MB of models into
+  `~/.local/share/hyperframes/tts/`. Pure CPU, ~1x realtime on one core,
+  no GPU, Apache-2.0 — deliberately the only TTS, for low-end machines.
+  Full guide: `references/tts.md`.
 - **--user**: no sudo needed. Downloads the same packages, extracts them into `~/.local/share/hyperframes/sc`, fixes the prefix (qt.conf, webengine resources, LD_LIBRARY_PATH) and writes a marker the CLI reads. Ideal for containers and CI.
 - **macOS**: `brew install supercollider` (core UGens; plugins via source if needed). The official app works too — set `HF_SC_PREFIX=/Applications/SuperCollider.app`.
 - **Windows**: run the official installer, then `HF_SC_PREFIX=C:/Program Files/SuperCollider-3.13.0`.
@@ -55,7 +66,11 @@ bash scripts/install-quarks.sh   # deploys ATK classes + kernels into the user t
 
 The renderer never opens an audio device: sclang compiles the patch into an OSC score, scsynth renders it non-real-time (`scsynth -N`) to 48 kHz float, FFmpeg masters it. No JACK, no PulseAudio, no display — safe in Docker, CI and on shared machines.
 
-Determinism: scheduling is fixed-time, the PRNG is seeded, and scsynth's random UGens start from a fixed state — same seed and code, byte-identical render.
+Determinism: scheduling is fixed-time and the language PRNG is seeded, so the
+arrangement (notes, hits, variation choices) is reproducible for a given seed.
+Stochastic server UGens (WhiteNoise and friends) draw fresh numbers per
+render — two renders of the same score are two takes of the same performance,
+never two different arrangements.
 
 ## Troubleshooting
 

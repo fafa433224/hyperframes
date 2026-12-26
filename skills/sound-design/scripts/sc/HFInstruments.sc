@@ -100,26 +100,35 @@ HFInstruments {
                         // ---- Plucked ------------------------------------------------------------------
                         SynthDef(\hf_pluck, { |freq = 330, amp = 0.3, pan = 0, dur = 1.2, out = 2, revBus = 4, dlyBus = 6,
                                 rev = 0.25, dly = 0, gainDb = 0, damp = 5000|
-                                var exc, fb, sig, env;
+                                var exc, string, sig, env, dScale;
                                 env = EnvGen.ar(Env([0, 1, 0], [0.001, dur.max(0.2)]), doneAction: 2);
-                                exc = BPF.ar(WhiteNoise.ar, freq * 3, 0.7) * EnvGen.ar(Env.perc(0.0005, 0.012, 0.9));
-                                fb = LocalIn.ar(1);
-                                fb = DelayC.ar(exc + fb, 0.05, freq.reciprocal.max(0.02));
-                                fb = LPF.ar(fb, damp);
-                                LocalOut.ar(fb * 0.985);
-                                sig = HPF.ar(fb, 70) * env;
+                                // the pick: filtered noise burst
+                                exc = BPF.ar(WhiteNoise.ar, freq * 3, 0.9) * EnvGen.ar(Env.perc(0.0005, 0.012, 0.9));
+                                // the string: a Klank resonator bank (biquad Ringz partials —
+                                // no delay-line feedback buffer, so nothing can inherit heap
+                                // garbage in NRT, and every pitch rings loud and in tune).
+                                dScale = dur.clip(0.5, 3);
+                                string = Klank.ar(`[
+                                        [freq, freq * 2.01, freq * 3.03, freq * 4.08],
+                                        [1, 0.55, 0.32, 0.18],
+                                        [dScale, dScale * 0.7, dScale * 0.5, dScale * 0.35]
+                                ], exc) * 0.3;
+                                sig = HPF.ar(LPF.ar(string, damp), 70) * env;
                                 HFOut.mix(Pan2.ar(sig, pan), out, revBus, dlyBus, amp, rev, dly, gainDb);
                         }),
                         SynthDef(\hf_harp, { |freq = 550, amp = 0.24, pan = 0, dur = 2, out = 2, revBus = 4, dlyBus = 6,
                                 rev = 0.4, dly = 0, gainDb = 0|
-                                var exc, fb, sig, env;
+                                var exc, string, sig, env, dScale;
                                 env = EnvGen.ar(Env([0, 1, 0], [0.001, dur.max(0.3)]), doneAction: 2);
-                                exc = BPF.ar(WhiteNoise.ar, freq * 4, 0.8) * EnvGen.ar(Env.perc(0.0005, 0.01, 0.7));
-                                fb = LocalIn.ar(1);
-                                fb = DelayC.ar(exc + fb, 0.05, freq.reciprocal.max(0.02));
-                                fb = LPF.ar(fb, 7000);
-                                LocalOut.ar(fb * 0.988);
-                                sig = HPF.ar(fb, 90) * env;
+                                exc = BPF.ar(WhiteNoise.ar, freq * 4, 0.9) * EnvGen.ar(Env.perc(0.0005, 0.01, 0.7));
+                                // Klank resonator bank: glissando harp partials, no feedback buffers
+                                dScale = dur.clip(0.8, 4);
+                                string = Klank.ar(`[
+                                        [freq, freq * 2.005, freq * 2.99, freq * 4.2, freq * 6.3],
+                                        [1, 0.6, 0.35, 0.2, 0.1],
+                                        [dScale, dScale * 0.8, dScale * 0.6, dScale * 0.45, dScale * 0.3]
+                                ], exc) * 0.3;
+                                sig = HPF.ar(LPF.ar(string, 7000), 90) * env;
                                 HFOut.mix(Pan2.ar(sig, pan), out, revBus, dlyBus, amp, rev, dly, gainDb);
                         }),
                         // ---- Strings / pads ------------------------------------------------------------
@@ -162,7 +171,7 @@ HFInstruments {
                                 env = EnvGen.ar(Env([0, 1, 0.7, 0], [1.4, (dur - 2.4).max(0.1), 1.6], [2, 0, -3]), doneAction: 2);
                                 base = SinOsc.ar(freq * [1, 1.5, 2.003], mul: [0.2, 0.12, 0.1]).sum;
                                 sh = LocalIn.ar(1);
-                                sh = DelayC.ar((base * 0.4) + sh, 0.4, 0.11);
+                                sh = DelayL.ar((base * 0.4) + sh, 0.4, 0.11);
                                 sh = LPF.ar(sh, 6000);
                                 LocalOut.ar(sh * 0.86);
                                 sig = (base + (sh * 0.6)) * env;
@@ -203,14 +212,17 @@ HFInstruments {
                         }),
                         SynthDef(\hf_bass_pluck, { |freq = 98, amp = 0.4, pan = 0, dur = 0.8, out = 2, revBus = 4, dlyBus = 6,
                                 rev = 0.1, dly = 0, gainDb = 0|
-                                var exc, fb, sig, env;
+                                var exc, string, sig, env, dScale;
                                 env = EnvGen.ar(Env([0, 1, 0], [0.001, dur.max(0.2)]), doneAction: 2);
-                                exc = BPF.ar(WhiteNoise.ar, freq * 2.5, 0.6) * EnvGen.ar(Env.perc(0.0005, 0.012, 0.9));
-                                fb = LocalIn.ar(1);
-                                fb = DelayC.ar(exc + fb, 0.05, freq.reciprocal.max(0.02));
-                                fb = LPF.ar(fb, 1600);
-                                LocalOut.ar(fb * 0.98);
-                                sig = HPF.ar(fb, 55) * env;
+                                exc = BPF.ar(WhiteNoise.ar, freq * 2.5, 0.9) * EnvGen.ar(Env.perc(0.0005, 0.012, 0.9));
+                                // Klank bass string: biquad partials, no feedback buffer
+                                dScale = dur.clip(0.4, 2.2);
+                                string = Klank.ar(`[
+                                        [freq, freq * 1.998, freq * 3.01],
+                                        [1, 0.6, 0.3],
+                                        [dScale, dScale * 0.6, dScale * 0.4]
+                                ], exc) * 0.35;
+                                sig = HPF.ar(LPF.ar(string, 1600), 55) * env;
                                 HFOut.mix(Pan2.ar(sig, pan), out, revBus, dlyBus, amp * 1.6, rev, dly, gainDb);
                         }),
                         SynthDef(\hf_bass_808, { |freq = 41.2, amp = 0.55, pan = 0, dur = 1.4, out = 2, revBus = 4, dlyBus = 6,
@@ -326,7 +338,7 @@ HFInstruments {
                                 var sig, env;
                                 env = EnvGen.ar(Env([0, 1, 0], [(dur - 0.2).max(0.05), 0.2]), doneAction: 2);
                                 sig = MdaPiano.ar(freq, gate: 1, vel: 40 + (bright * 87), decay: 0.6, release: 0.3,
-						hard: 0.5, stereo: 0.3, tune: 0.5, random: 0.1, stretch: 0.1);
+                                                hard: 0.5, stereo: 0.3, tune: 0.5, random: 0.1, stretch: 0.1);
                                 HFOut.mix(Pan2.ar(LPF.ar(sig, 9000).sum * 0.8 * env, pan), out, revBus, dlyBus, amp * 0.32, rev, dly, gainDb);
                         }));
                 };

@@ -41,6 +41,27 @@ Each style arranges itself over the requested duration — intro, build, peak, o
 | crystal_cave | glass-harp light, water drops | none | glass harp, water drops, celesta |
 | deep_ocean | sub drone, whale-song sweeps | none | grain pad, formant whale, spectral shimmer |
 | retro_horror | analog dread, theremin scream | half-time | theremin lead, bells |
+| trap | 808 glide subs, hat rolls, dark shimmer | trap (16th hats) | 808 bass, FM lead, bells |
+| drill | sliding 808s, sliding synths | drill | grain stutter, FM lead |
+| afrobeats | rolling marimba optimism | afrobeat rim/shaker | marimba, flute |
+| amapiano | log-drum bounce, organ chords | amapiano | log drum, e-piano, FM lead |
+| dancehall | skanking digital roots | dembow | plucks, FM lead |
+| reggaeton | dembow heat | dembow | marimba, FM lead |
+| moombahton | slow-burn dembob synth storm | dembow | dub bass, supersaw |
+| disco_funk | wah bass, open hats, strings | disco | pluck bass, vibes, saw lead |
+| kpop | punch-pop, strings under supersaw | kpop | brass-tinged pop stack |
+| gospel | organ + choir hymn swell | gospel + tambourine | organ, choir, voice pad |
+| baroque | meantone plucks and counterpoint | none | pluck ensemble, flute |
+| ragtime | swung piano rag | backbeat + swing | piano, pluck bass |
+| western | KS-string dust, whistle flute | none | bowed strings, flute |
+| koto_japan | slendro koto plucks, temple blocks | hand drums | plucks, taiko, woodblocks |
+| guzheng_china | pentatonic harp glissandi | none | harp arps, flute |
+| bollywood | sitar/sitar over dhol tabla | bhangra | sitar, strings, dhol, tabla |
+| balkan_brass | hungarian-minor brass circus | balkan + tambourine | brass leads |
+| klezmer | accordion + clarinet-style lament | balkan | organ, flute |
+| tango | piano + bandoneon-style formant | none | formant lead, piano, strings |
+| cumbia | guira shimmer, surf organ | cumbia | organ, flute, congas |
+| salsa | montuno e-piano, tumbao | salsa clave | e-piano, flute |
 | — new or hybrid | copy `examples/bgm-custom.scd` | | |
 
 ### Microtuning and the reverb engine

@@ -50,6 +50,20 @@ else
   say "atk-sc3 classes not vendored (submodule not initialized) — skipping"
 fi
 
+# --- pure-class quarks (no compilation, link the whole repo) ------------------
+# Vowel: formant synthesis on any source (Vowel(\a, \bass) + Formant)
+# Feedback: Nathan Ho's feedback-defer UGens (Fb, Fb1_O, ...) — build feedback
+#           networks that the synth graph normally forbids
+# BatLib:  stage utilities (StageLimiter, Executor, ...) live coders lean on
+# MathLib: math extensions (Sum3/Sum4, interpolation, distributions)
+for quark in Vowel Feedback BatLib MathLib; do
+  if [ -d "$repo_root/external/$quark" ] && ls "$repo_root/external/$quark"/*.quark >/dev/null 2>&1; then
+    link_dir "$repo_root/external/$quark" "$SUPPORT/Extensions/$quark"
+  else
+    say "$quark not vendored (submodule not initialized) — skipping"
+  fi
+done
+
 # --- kernels + matrices (ATK support dirs) -----------------------------------
 if [ -d "$repo_root/external/atk-kernels" ]; then
   link_dir "$repo_root/external/atk-kernels" "$ATK_SUPPORT/kernels"
@@ -62,9 +76,33 @@ else
   say "atk-matrices not vendored — skipping"
 fi
 
-# --- verify: compile the library with ATK classes present --------------------
-say "verifying compile..."
-printf 'try { (Atk.notNil).postln; "ATK-OK".postln; } { |err| ("ATK-FAIL: " ++ err.errorString).postln };\n0.exit;\n' > /tmp/atk-verify.scd
-QT_QPA_PLATFORM=offscreen "$SCLANG" -i /tmp/atk-verify.scd 2>&1 | grep -E "ATK-OK|ATK-FAIL" || true
-rm -f /tmp/atk-verify.scd
-say "done — FoaEncode/FoaDecode and ATK kernels are available to patches"
+# --- verify: compile the library with the quarks present ---------------------
+say "verifying compile (ATK + Vowel + Feedback + BatLib + MathLib)..."
+quark_scd="$(mktemp /tmp/quarks-verify-XXXX.scd)"
+cat > "$quark_scd" <<'SCD'
+try {
+  var missing = List.new;
+  [\Atk, \Vowel, \Fb, \StageLimiter, \Sum3].do { |sym|
+    sym.asClass.isNil.if { missing.add(sym) } };
+  missing.isEmpty.if { "QUARKS-OK".postln } { ("QUARKS-MISSING: " ++ missing).postln };
+} { |err| ("QUARKS-FAIL: " ++ err.errorString).postln };
+0.exit;
+SCD
+# run the check through the same environment discovery the render CLI uses
+node --input-type=module -e "
+import { spawnSync } from 'node:child_process';
+import { findSC, sclangConfig, spawnEnv } from '$here/lib/sc-env.mjs';
+const scdFile = process.argv[1];
+const sc = findSC();
+if (!sc) { console.log('QUARKS-FAIL: no SuperCollider found'); process.exit(1); }
+const conf = sclangConfig(sc, '$here/sc');
+const r = spawnSync(sc.sclang, ['-l', conf, scdFile], {
+  env: { ...spawnEnv(sc), QT_QPA_PLATFORM: 'offscreen' },
+  encoding: 'utf8', timeout: 180000,
+});
+const text = (r.stdout || '') + (r.stderr || '');
+const line = text.split(String.fromCharCode(10)).find((l) => l.includes('QUARKS'));
+console.log(line || 'QUARKS-FAIL: no verdict (sclang error)');
+" "$quark_scd"
+rm -f "$quark_scd"
+say "done — ATK spatial audio, Vowel formants, Fb feedback nets, BatLib and MathLib are available to patches"

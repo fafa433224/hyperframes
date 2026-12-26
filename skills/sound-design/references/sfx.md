@@ -51,6 +51,32 @@ Names resolve the same as the bundled library (a `whoosh` cue works from either 
 | Nature & ambience | wind, wind_gust, rain, thunder_distant, thunder_crack, water_drop, splash, stream, ocean, fire, crickets, birds, leaves, space_ambience, cave_drip |
 | Musical & story | musicbox_gliss, harp_gliss, bell_temple, bell_church, gong, sword_swing, sword_clash, magic, magic_cast, sparkle, twinkle, heartbeat, clock_tick, suspense, dream, glitch_1, glitch_2, glitch_3, pop_bubble, balloon, punch, slide_whistle, boing, ricochet, splat, camera, step_sand, footstep, whale, alien_call |
 
+## The world layer (places, people, foley)
+
+The layer a story video actually lives in — inhabited places, weather on
+surfaces, handled objects, people in a room. Textures take `--duration`;
+composites take `steps`/`dur` params.
+
+| Group | Presets |
+| --- | --- |
+| Cities & places | `city_day`, `city_night`, `traffic_pass`, `subway_pass`, `train_pass`, `market_crowd`, `office_amb`, `swamp_night` |
+| Disasters | `avalanche`, `earthquake`, `volcano_rumble`, `tornado`, `landslide` |
+| Weather surfaces | `rain_window`, `rain_metal_roof`, `rain_forest` (vs classic `rain`) |
+| Fire | `torch`, `campfire`, `bonfire` (vs classic `fire`) |
+| Footsteps & foley | `footsteps_gravel`, `footsteps_wood`, `footsteps_metal`, `footsteps_snow`, `horse_gallop`, `door_creak`, `door_slam`, `door_metal`, `door_elevator`, `airlock`, `match_strike`, `spray_can`, `camera_shutter`, `page_flip`, `coin_drop`, `cash_register`, `phone_ring`, `doorbell`, `clock_chime` (`strikes` param), `wind_chime`, `ice_crack`, `glass_clink`, `sword_unsheathe` |
+| Crowds | `crowd_applause`, `crowd_gasp`, `crowd_murmur`, `crowd_cheer` (`energy` param) |
+| Machines | `jackhammer`, `power_drill`, `helicopter` (`near` param), `bubbles` (`rate` param) |
+
+Example — a city day under a rainy window:
+
+```bash
+node scripts/hf-sc.mjs sfx city_day --out sfx/city.wav --duration 10
+node scripts/hf-sc.mjs sfx footsteps_gravel --out sfx/steps.wav --params '{"steps": 7}'
+```
+
+And when the story needs a sound none of these cover — invent it in code:
+`references/freehand.md`.
+
 ## Placement (the part that sells it)
 
 - One frame after its picture, never before (`sound.md` rules the details). One-shots attack at file 0:00, so `data-start` IS the hit.
