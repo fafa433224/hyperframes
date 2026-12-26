@@ -259,6 +259,9 @@ HFBgm {
                                 energy: [0.25, 0.5, 0.85, 0.4], melodyFrom: 1
                         )
                 );
+                // the HFBgm2 expansion (street/club, spirit, world) merges into the
+                // same registry, so `bgm trap` / `bgm amapiano` / `bgm tango` just work.
+                HFBgm2.initStyles.keysValuesDo { |k, v| styles.put(k, v) };
                 ^styles
         }
 

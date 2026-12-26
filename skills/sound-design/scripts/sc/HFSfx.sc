@@ -363,7 +363,7 @@ HFSfx {
                                 var sig, shimmer, in, fb;
                                 in = SinOsc.ar(LFNoise1.ar(3).range(220, 880) * pitch) * 0.3;
                                 fb = LocalIn.ar(1);
-                                fb = DelayC.ar(in + fb, 0.35, 0.13 + (SinOsc.kr(0.5) * 0.02));
+                                fb = DelayL.ar(in + fb, 0.35, 0.13 + (SinOsc.kr(0.5) * 0.02));
                                 fb = BPF.ar(fb, 900, 1.6);
                                 LocalOut.ar(fb * 0.92);
                                 shimmer = BPF.ar(WhiteNoise.ar, XLine.ar(600, 7000, dur), 2.2)

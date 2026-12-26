@@ -1,6 +1,6 @@
 ---
 name: sound-design
-description: Make sound effects and background music as pure code with SuperCollider — rendered offline, deterministic, free. 180+ SFX presets, 29 scored BGM styles, 190+ instruments across granular/spectral/physical-modeling engines, microtuning, generated-IR convolution reverb, automatic loudness mastering. For scoring a film, effects on visible actions, or when the audio engine has no music source.
+description: Make sound effects, music and voice as pure code — SuperCollider rendered headless + Kokoro TTS. 230+ SFX presets including the world layer (cities, crowds, weather, foley, machines), 50 scored BGM styles (trap, amapiano, lofi, tango, gamelan...), freehand synthesis for anything the catalog lacks, a voice-over mix bus with auto-ducking, and EBU R128 mastering on every render. For scoring a film, effects on visible actions, narration, or when the audio engine has no music source.
 ---
 
 **Running the CLI:** every `npx hyperframes <command>` here, the beacon included, means `node <SKILLS>/hyperframes/scripts/plugin-cli.mjs <command>` run in the project, where `<SKILLS>` holds this skill's folder (rules: `<SKILLS>/hyperframes/references/plugin-installation.md`).
@@ -19,19 +19,23 @@ node <SKILLS_DIR>/sound-design/scripts/hf-sc.mjs doctor        # first: SuperCol
 
 | Need | Command |
 | --- | --- |
-| One effect on an action (`whoosh`, `impact_bass_1`, `ui click`, `magic`) | `sfx NAME --out assets/sfx/NAME.wav` |
-| A music bed for a film (`cinematic`, `lofi`, `synthwave`, `playful`…) | `bgm STYLE --out assets/bgm/track.wav --duration <film length>` |
+| One effect on an action (`whoosh`, `impact_bass_1`, `crowd_cheer`, `city_day`...) | `sfx NAME --out assets/sfx/NAME.wav` |
+| A music bed for a film (`trap`, `amapiano`, `lofi`, `tango`, `gamelan_dreams`…) | `bgm STYLE --out assets/bgm/track.wav --duration <film length>` |
 | The whole soundtrack in one file — bed that follows the story + timed effects | `show --out assets/soundtrack.wav --duration <film length> --cues cues.json --bgm bgm.json` |
-| A sound or score no preset covers | `render examples/patch.scd --out file.wav` |
+| Narration or a dialogue voice (Kokoro, CPU) | `python3 scripts/tts/hf-tts.py say "..." --voice af_heart --out v.wav` (characters: `--character giant/robot/radio/...`) |
+| Voice-over on top of the soundtrack, ducked and mastered | `mix --voice v.wav --bed soundtrack.wav --out final.wav` |
+| A sound or score no preset covers — any SuperCollider, custom instruments | `freehand 'CODE' --out file.wav` (or `render patch.scd`) |
+| Many renders at once | `batch jobs.json --jobs 2` |
 | Fix loudness of any file | `normalize IN --out F --lufs -14` |
 
-All commands take `--json`, `--seed N` (deterministic variation), `--lufs`/`--tp` (mastering), `--gain DB`. Catalogs: `node scripts/hf-sc.mjs presets` lists every SFX name, BGM style and instrument.
+All commands take `--json`, `--seed N` (reproducible arrangement), `--lufs`/`--tp` (mastering), `--gain DB`. Catalogs: `node scripts/hf-sc.mjs presets` lists every SFX name, BGM style and instrument. `selftest` proves the whole engine end to end in ~30 s.
 
 ## The contract (why the audio holds up)
 
-- **Offline and deterministic**: scsynth renders non-real-time — no audio device, no server, no luck. Same seed, same file.
+- **Offline and reproducible**: scsynth renders non-real-time — no audio device, no server, no luck. Seeded scheduling reproduces the arrangement; stochastic noise takes differ per render, like two takes of one performance.
 - **Gated twice**: every render is checked (duration, true peak, DC, silence gaps, NaN), then EBU R128-mastered to target and re-checked. Defaults land inside the audio rules: SFX -18 LUFS, BGM -16, full mix -14, true peak <= -1.5 dBTP.
 - **Onset-honest**: one-shots start their attack at 0:00 of the file, so the transient lands when placed — line it up one frame after its picture, per `sound.md`.
+- **Mastered like a record**: the studio chain on every render — bass-mono below 110 Hz (phone-speaker safe), stereo width, multiband warmth, an air-excititer for presence on small speakers, glue compression and a true-peak limiter.
 - **Everything is core-SuperCollider**; the sc3-plugins (MdaPiano, Greyhole, STK…) are auto-detected bonuses, never requirements.
 
 ## Read next
@@ -41,6 +45,9 @@ All commands take `--json`, `--seed N` (deterministic variation), `--lufs`/`--tp
 | Effects: the catalog, params, placement and rotation | `references/sfx.md` |
 | Music: styles, story beats, arrangement, mixing under voice | `references/music.md` |
 | Writing a custom patch (the HFScore API, instruments, FX) | `references/synthesis.md` |
+| Any sound, not just presets — freehand code, custom instruments, patterns, quarks | `references/freehand.md` |
+| The voice: Kokoro TTS, dialogue scripts, character FX | `references/tts.md` |
+| Using this from any CLI agent (Codex, Antigravity, Cursor...) or from Python | `references/agents.md` + `../../bindings/python/hf_sc.py` |
 | Install paths, headless details, troubleshooting | `references/install.md` |
 
 Start from `examples/` — every preset has a runnable example patch. Prefer `show` for films: one soundtrack file, bed energy that follows the story, effects that land on their frames, one render.

@@ -1,0 +1,8 @@
+[
+  {"text": "In the beginning, there was silence.", "voice": "af_heart", "pause": 0.5},
+  {"text": "Then somebody wrote it down.", "voice": "af_heart", "speed": 0.98, "pause": 0.7},
+  {"text": "Every sound in this demo is code.", "voice": "am_michael", "pause": 0.6},
+  {"text": "Even me. Especially me.", "voice": "am_michael", "speed": 0.95},
+  {"text": "And now... the machines sing.", "voice": "af_bella", "pause": 0.4},
+  {"text": "Render it. Master it. Ship it.", "voice": "af_heart", "speed": 1.05}
+]

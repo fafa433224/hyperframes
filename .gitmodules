@@ -16,3 +16,15 @@
 [submodule "external/atk-matrices"]
 	path = external/atk-matrices
 	url = https://github.com/ambisonictoolkit/atk-matrices.git
+[submodule "external/Vowel"]
+	path = external/Vowel
+	url = https://github.com/supercollider-quarks/Vowel.git
+[submodule "external/Feedback"]
+	path = external/Feedback
+	url = https://github.com/supercollider-quarks/Feedback.git
+[submodule "external/BatLib"]
+	path = external/BatLib
+	url = https://github.com/supercollider-quarks/BatLib.git
+[submodule "external/MathLib"]
+	path = external/MathLib
+	url = https://github.com/supercollider-quarks/MathLib.git

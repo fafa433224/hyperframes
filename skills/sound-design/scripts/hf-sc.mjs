@@ -9,22 +9,48 @@
 //   node hf-sc.mjs bgm <style> --out file.wav --duration 120 [options]
 //   node hf-sc.mjs show --out mix.wav --duration 180 [--cues file.json] [--bgm file.json]
 //   node hf-sc.mjs render patch.scd --out file.wav --duration 30
+//   node hf-sc.mjs freehand 'CODE' --out file.wav       (inline patch, no file)
+//   node hf-sc.mjs mix --voice v.wav --bed b.wav --out mix.wav [--duck 6]
+//   node hf-sc.mjs batch jobs.json [--jobs 2]          (parallel renders)
+//   node hf-sc.mjs selftest                           (confidence check)
 //   node hf-sc.mjs normalize in.wav --out out.wav [--lufs -14] [--tp -1.5] [--fade-out 2]
 //
 // Every render: sclang builds the score -> scsynth renders offline (NRT) ->
 // FFmpeg checks it (duration, peaks, silence, DC) -> EBU R128 master to target ->
-// re-check. The file that lands is the file that was verified.
+// re-check. The file that lands is the file that was verified. Identical requests
+// are served from a render cache (HF_SC_CACHE=0 disables, HF_SC_CACHE_DIR moves it).
+// Seeded scheduling makes the arrangement reproducible; stochastic noise sources
+// (WhiteNoise & friends) are re-drawn per render — two takes of one performance.
 
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync,
+} from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findSC, sclangConfig, spawnEnv } from "./lib/sc-env.mjs";
-import { normalize, probe, trimTail } from "./lib/quality.mjs";
+import { mixVoice, normalize, probe, trimTail } from "./lib/quality.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const HF_SC_DIR = join(HERE, "sc");
+
+// ---------- render cache ----------
+// Seeded scheduling + gating make each request reproducible; the cache stores one
+// verified take and serves it again for identical requests (HF_SC_CACHE=0 off).
+const CACHE_DIR = process.env.HF_SC_CACHE_DIR
+  || join(homedir(), ".cache", "hyperframes", "hf-sc-render");
+const cacheEnabled = () => process.env.HF_SC_CACHE !== "0";
+
+function cacheKey(scdCode, opts) {
+  return createHash("sha256").update(scdCode).update(JSON.stringify({
+    lufs: opts.lufs, tp: opts.tp, gainDb: opts.gainDb,
+    fadeIn: opts.fadeIn, fadeOut: opts.fadeOut, trim: opts.trim,
+    trimKeep: opts.trimKeep, gateLoose: opts.gateLoose, exact: opts.exact, raw: !!opts.raw,
+  })).digest("hex").slice(0, 40);
+}
+const cachePathFor = (key) => join(CACHE_DIR, `${key}.wav`);
 
 // Presets that fill a requested duration (ambience/grooves). They are NOT tail-trimmed
 // and they need a looser silence gate; everything else is a one-shot that lands tight.
@@ -34,6 +60,13 @@ const TEXTURE_PRESETS = new Set([
   "data_stream", "alarm", "alarm_soft", "suspense", "droid_chatter", "thruster",
   "radio_static", "forcefield", "lightsaber_hum", "hover_bike", "power_core",
   "plasma_field", "tractor_beam", "whisper_shimmer", "soul_choir_sw",
+  // the world layer (HFSfxWorld): places, weather, fire, crowds, machines
+  "city_day", "city_night", "market_crowd", "office_amb", "swamp_night",
+  "earthquake", "tornado", "volcano_rumble",
+  "rain_window", "rain_metal_roof", "rain_forest",
+  "campfire", "bonfire",
+  "crowd_murmur", "crowd_applause", "crowd_cheer",
+  "helicopter", "train_pass",
 ]);
 
 // ---------- arg parsing ----------
@@ -58,25 +91,32 @@ const usage = () => `hf-sc — HyperFrames sound design (headless SuperCollider)
 usage:
   doctor                      check SuperCollider + plugins + ffmpeg, print JSON
   install [--user]            install SuperCollider (apt/brew; --user: no-root extract)
+  selftest                    60-second end-to-end engine check
   presets [--kind KIND]       list SFX presets, BGM styles, instruments (JSON)
-  sfx NAME --out F [opts]     render one sound effect
-  bgm STYLE --out F [opts]    render a music bed (see presets for STYLE)
+  sfx NAME --out F [opts]     render one sound effect (230+ presets)
+  bgm STYLE --out F [opts]    render a music bed (50 scored styles)
   show --out F [opts]         full soundtrack: bed + timed cues in one file
-  render X.scd --out F        run a custom SuperCollider patch
+  render X.scd --out F        run a custom SuperCollider patch file
+  freehand 'CODE' --out F     any SuperCollider code, inline, no file
+  mix --voice V --bed B --out F   narration over music, auto-ducked + mastered
+  batch jobs.json [--jobs N]  render a job list in parallel
   normalize IN --out F        loudness-master any audio file
 
 options:
   --duration S                length (bgm/show/render/sfx textures)
   --seed N                    deterministic variation seed
   --gain DB                   trim before mastering
-  --lufs T                    target loudness (default: sfx -18, bgm -16, show -14)
+  --lufs T                    target loudness (default: sfx -18, bgm -16, show/mix -14)
   --tp DB                     true-peak ceiling (default -1.5)
   --fade-out S / --fade-in S  fades
   --params JSON               style/sound parameters as JSON (or @file.json)
   --cues file.json            [{t, name, params?, gain_db?}]
   --bgm file.json             {"style":..., "sections":[{start,dur,energy,style}]}
   --raw                       skip loudness mastering (keep the NRT render)
-  --json                      machine-readable output`;
+  --json                      machine-readable output
+
+caching: identical renders are served from ~/.cache/hyperframes/hf-sc-render
+         (HF_SC_CACHE=0 disables, HF_SC_CACHE_DIR moves it)`;
 
 function fail(msg, code = 1) {
   console.error(`hf-sc: ${msg}`);
@@ -106,6 +146,18 @@ function parseJsonArg(v, what) {
 function renderScore(scdCode, opts) {
   const sc = findSC();
   if (!sc) fail("SuperCollider not found — run `node hf-sc.mjs doctor` for install hints");
+  // cache hit? deterministic render + same options = same file
+  const key = cacheKey(scdCode, opts);
+  if (cacheEnabled() && !opts.out?.includes(".hf-render-") && existsSync(cachePathFor(key))) {
+    try {
+      const hit = probe(cachePathFor(key), opts.gateLoose ? { silenceWindow: 6, silenceThresh: -55 } : {});
+      if (hit.ok) {
+        mkdirSync(dirname(opts.out), { recursive: true });
+        copyFileSync(cachePathFor(key), opts.out);
+        return { ...hit, cached: true };
+      }
+    } catch { /* stale cache entry — fall through to render */ }
+  }
   const dir = mkdtempSync(join(tmpdir(), "hf-render-"));
   const oscPath = join(dir, "score.osc");
   const rawWav = join(dir, "raw.wav");
@@ -168,7 +220,14 @@ function renderScore(scdCode, opts) {
     });
     const gate = probe(opts.out, opts.gateLoose ? { silenceWindow: 6, silenceThresh: -55 } : {});
     if (!gate.ok) fail(`master failed quality gate on ${opts.out}`);
-    return { ...gate, normalized: true };
+    // cache the verified master for identical future requests
+    if (cacheEnabled() && !opts.out.includes(".hf-render-")) {
+      try {
+        mkdirSync(CACHE_DIR, { recursive: true });
+        copyFileSync(opts.out, cachePathFor(key));
+      } catch { /* cache write failures never block a render */ }
+    }
+    return { ...gate, normalized: true, cached: false };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -286,7 +345,7 @@ function cmdSfx() {
   const o = optsFromArgs(args, { duration: null, lufs: -18, fadeOut: 0.08 });
   const dur = o.params.dur ?? (args.duration !== undefined ? Number(args.duration) : null);
   const scd = [
-    `HFScore.open(${dur ? String(Math.min(30, dur) + 2) : "10"}, (reverb: 0.35, delay: 0.1));`,
+    `HFScore.open(${dur ? String(Math.min(30, dur) + 2) : "10"}, (reverb: 0.35, delay: 0.1, seed: ${o.seed}));`,
     `HFSfxSci.event(HFScore.current, 0, ${JSON.stringify(name)}, ${toSC({ ...o.params, ...(dur ? { dur } : {}) })});`,
     `HFScore.current.save;`,
   ].join("\n");
@@ -311,7 +370,7 @@ function cmdBgm() {
   const engine = o.params.reverbEngine || o.params.engine || "free";
   const ir = o.params.ir || "hall";
   const scd = [
-    `HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15, reverbEngine: ${JSON.stringify(engine)}, ir: ${JSON.stringify(ir)}));`,
+    `HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15, reverbEngine: ${JSON.stringify(engine)}, ir: ${JSON.stringify(ir)}, seed: ${o.seed}));`,
     `HFBgm.style(HFScore.current, ${JSON.stringify(style)}, ${toSC({ ...o.params, duration: o.duration, seed: o.seed })});`,
     `HFScore.current.save;`,
   ].join("\n");
@@ -327,7 +386,7 @@ function cmdShow() {
   const cues = parseJsonArg(args.cues, "--cues");
   if (!Array.isArray(cues)) fail("--cues must be a JSON array [{t, name, params?, gain_db?}]");
   const engine = (bgm.params && (bgm.params.reverbEngine || bgm.params.engine)) || (bgm.engine) || "free";
-  const lines = [`HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15, reverbEngine: ${JSON.stringify(engine)}));`];
+  const lines = [`HFScore.open(${o.duration}, (reverb: 0.4, delay: 0.15, reverbEngine: ${JSON.stringify(engine)}, seed: ${o.seed}));`];
   if (bgm.beats) {
     lines.push(`HFBgm.show(HFScore.current, ${toSC(bgm.beats)}, ${toSC({ ...bgm, beats: undefined, seed: o.seed })});`);
   } else {
@@ -345,12 +404,194 @@ function cmdShow() {
 function cmdRender() {
   const args = parseArgs(process.argv.slice(2));
   const file = args._[1];
-  if (!file || !args.out) fail("usage: render patch.scd --out file.wav [--duration s]");
-  if (!existsSync(file)) fail(`no patch file at ${file}`);
+  if ((!file && !args.eval) || !args.out) {
+    fail("usage: render patch.scd --out file.wav [--duration s]  |  render --eval 'CODE' --out f.wav");
+  }
   const o = optsFromArgs(args, { lufs: -16 });
-  const code = readFileSync(file, "utf8");
+  // --eval: the patch inline, no file. `freehand` is this path — the agent
+  // is not limited to presets; any SuperCollider code renders through the
+  // same gated, mastered pipeline.
+  const code = args.eval ? String(args.eval) : readFileSync(file, "utf8");
   const result = renderScore(code, { ...o, out: resolveOut(args.out) });
-  report(result, { kind: "render", patch: file, ...o });
+  report(result, { kind: "render", patch: args.eval ? "<inline>" : file, ...o });
+}
+
+// freehand: an alias of render --eval that says what it does — total freedom.
+function cmdFreehand() {
+  const args = parseArgs(process.argv.slice(2));
+  const code = args._.slice(1).join(" ");
+  if (!code || !args.out) fail("usage: freehand 'CODE' --out file.wav [--duration s]");
+  const o = optsFromArgs(args, { lufs: -16 });
+  const result = renderScore(code, { ...o, out: resolveOut(args.out) });
+  report(result, { kind: "freehand", ...o });
+}
+
+function cmdMix() {
+  const args = parseArgs(process.argv.slice(2));
+  if (!args.voice || !args.bed || !args.out) {
+    fail("usage: mix --voice narration.wav --bed soundtrack.wav --out mix.wav [--duck 6] [--lufs -14]");
+  }
+  if (!existsSync(args.voice)) fail(`no voice file at ${args.voice}`);
+  if (!existsSync(args.bed)) fail(`no bed file at ${args.bed}`);
+  const out = mixVoice(resolve(args.voice), resolve(args.bed), resolveOut(args.out), {
+    duck: args.duck !== undefined ? Number(args.duck) : 6,
+    lufs: args.lufs !== undefined ? Number(args.lufs) : -14,
+    tp: args.tp !== undefined ? Number(args.tp) : -1.5,
+    deess: !args["no-deess"],
+    fadeIn: args["fade-in"] !== undefined ? Number(args["fade-in"]) : 0,
+    fadeOut: args["fade-out"] !== undefined ? Number(args["fade-out"]) : 0,
+    pad: args.pad !== undefined ? Number(args.pad) : 0.12,
+  });
+  report(out, { kind: "mix", duck: args.duck ?? 6 });
+}
+
+// batch: render a job list in parallel. Jobs are the same options as the
+// single-render commands, as a JSON array:
+//   [{"cmd":"sfx","name":"whoosh","out":"a.wav"},
+//    {"cmd":"bgm","style":"trap","out":"b.wav","duration":30}]
+function cmdBatch() {
+  const args = parseArgs(process.argv.slice(2));
+  const file = args._[1];
+  if (!file) fail("usage: batch jobs.json [--jobs 2]");
+  if (!existsSync(file)) fail(`no job file at ${file}`);
+  let jobs;
+  try { jobs = JSON.parse(readFileSync(file, "utf8")); } catch (e) { fail(`bad jobs JSON: ${e.message}`); }
+  if (!Array.isArray(jobs) || !jobs.length) fail("jobs.json must be a non-empty array");
+  const jobsN = Math.max(1, Math.min(Number(args.jobs) || 2, 8));
+  const cli = fileURLToPath(import.meta.url);
+  let index = 0, failures = 0;
+  const results = [];
+  const worker = () => new Promise((done) => {
+    const step = () => {
+      const i = index++;
+      if (i >= jobs.length) return done();
+      const job = jobs[i];
+      const argv = [job.cmd];
+      if (job.name) argv.push(job.name);
+      if (job.style) argv.push(job.style);
+      for (const [k, v] of Object.entries(job)) {
+        if (["cmd", "name", "style"].includes(k)) continue;
+        argv.push(`--${k}`, typeof v === "string" ? v : JSON.stringify(v));
+      }
+      argv.push("--json");
+      const r = spawnSync("node", [cli, ...argv], { encoding: "utf8", timeout: 600000 });
+      const ok = r.status === 0;
+      if (!ok) failures++;
+      let parsed = null;
+      try {
+        const lines = (r.stdout || "").trim().split("\n");
+        parsed = JSON.parse(lines[lines.length - 1]);
+      } catch {}
+      results.push({ ok, job, result: parsed, error: ok ? null : (r.stderr || r.stdout || "").split("\n").slice(-3).join("\n") });
+      console.error(`hf-sc batch ${i + 1}/${jobs.length} ${ok ? "ok" : "FAILED"} — ${job.out ?? job.name ?? job.style}`);
+      setImmediate(step);
+    };
+    setImmediate(step);
+  });
+  const workers = Array.from({ length: jobsN }, worker);
+  Promise.all(workers).then(() => {
+    const summary = { ok: failures === 0, total: jobs.length, failed: failures, results };
+    const dest = args["results-file"] ? resolveOut(args["results-file"]) : null;
+    if (dest) writeFileSync(dest, JSON.stringify(summary, null, 2));
+    if (args.json) console.log(JSON.stringify({ ...summary, results: undefined }, null, 2));
+    else console.log(`hf-sc: batch done — ${jobs.length - failures}/${jobs.length} renders ok${dest ? ` (results: ${dest})` : ""}`);
+    process.exit(failures ? 1 : 0);
+  });
+}
+
+// selftest: a fast end-to-end confidence check — engine, gating, mastering,
+// new-world texture, a modern style, caching, and (if installed) the TTS voice.
+function cmdSelftest() {
+  // the selftest verifies the cache, so it force-enables it for its own run
+  const prevCache = process.env.HF_SC_CACHE;
+  process.env.HF_SC_CACHE = "1";
+  const t0 = Date.now();
+  const out = join(tmpdir(), `hf-selftest-${Date.now()}`);
+  mkdirSync(out, { recursive: true });
+  const checks = [];
+  const run = (name, fn) => {
+    try {
+      fn();
+      checks.push({ name, ok: true });
+      console.error(`hf-sc selftest: ${name} — ok`);
+    } catch (e) {
+      checks.push({ name, ok: false, error: String(e.message || e) });
+      console.error(`hf-sc selftest: ${name} — FAIL: ${e.message}`);
+    }
+  };
+  const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+  // 1. doctor-level environment
+  run("environment", () => {
+    const sc = findSC();
+    assert(sc, "SuperCollider not found");
+    assert(spawnSync("ffmpeg", ["-version"]).status === 0, "ffmpeg missing");
+  });
+  // 2. classic one-shot + gates + mastering
+  run("sfx-render", () => {
+    const r = renderScore([
+      "HFScore.open(10, (reverb: 0.35, delay: 0.1));",
+      "HFSfxSci.event(HFScore.current, 0, \"whoosh\", ());",
+      "HFScore.current.save;",
+    ].join("\n"), { duration: 10, lufs: -18, fadeOut: 0.08, out: join(out, "whoosh.wav") });
+    assert(r.duration > 0.3 && r.lufs !== null, "no verified output");
+  });
+  // 3. world texture (new layer) + a modern style (new bank)
+  run("world-texture", () => {
+    const r = renderScore([
+      "HFScore.open(10, (reverb: 0.4));",
+      "HFSfxSci.event(HFScore.current, 0, \"city_day\", (dur: 5, amp: 0.5));",
+      "HFScore.current.save;",
+    ].join("\n"), { duration: 10, gateLoose: true, trimKeep: 0.5, out: join(out, "city.wav") });
+    assert(r.duration > 3, "texture too short");
+  });
+  run("modern-style", () => {
+    const r = renderScore([
+      "HFScore.open(14, (reverb: 0.35));",
+      "HFBgm.style(HFScore.current, \"trap\", (duration: 12, seed: 1));",
+      "HFScore.current.save;",
+    ].join("\n"), { duration: 14, exact: 14, lufs: -16, out: join(out, "trap.wav") });
+    assert(r.lufs !== null, "style render failed");
+  });
+  // 4. caching round-trip
+  run("cache", () => {
+    const code = [
+      "HFScore.open(10);",
+      "HFSfxSci.event(HFScore.current, 0, \"click\", ());",
+      "HFScore.current.save;",
+    ].join("\n");
+    renderScore(code, { duration: 10, lufs: -18, out: join(out, "c1.wav") });
+    const r2 = renderScore(code, { duration: 10, lufs: -18, out: join(out, "c2.wav") });
+    assert(r2.cached === true, "second identical render was not cached");
+  });
+  // 5. freehand — any SuperCollider code path
+  run("freehand", () => {
+    const r = renderScore(
+      `HFScore.open(8);
+HFScore.current.instr(\"hf_bell\", 0.2, (freq: 880, amp: 0.25, dur: 2));
+HFScore.current.save;`,
+      { duration: 8, lufs: -18, out: join(out, "free.wav") });
+    assert(r.duration > 1, "freehand render failed");
+  });
+  // 6. TTS (optional, not required for a pass)
+  const ttsScript = join(HERE, "tts", "hf-tts.py");
+  if (existsSync(ttsScript)) {
+    const r = spawnSync("python3", [ttsScript, "doctor"], { encoding: "utf8", timeout: 120000 });
+    const ok = r.status === 0;
+    checks.push({ name: "tts-voice", ok, error: ok ? null : (r.stderr || "").split("\n").slice(-1)[0] });
+    console.error(`hf-sc selftest: tts-voice — ${ok ? "ok" : "missing (optional)"}`);
+  }
+  const failed = checks.filter((c) => !c.ok);
+  const summary = {
+    ok: failed.filter((c) => c.name !== "tts-voice").length === 0,
+    seconds: Math.round((Date.now() - t0) / 100) / 10,
+    checks,
+    hint: failed.length ? "see the failing check above" : "everything works — render something",
+  };
+  console.log(JSON.stringify(summary, null, 2));
+  rmSync(out, { recursive: true, force: true });
+  if (prevCache !== undefined) process.env.HF_SC_CACHE = prevCache;
+  else delete process.env.HF_SC_CACHE;
+  process.exit(summary.ok ? 0 : 1);
 }
 
 function cmdNormalize() {
@@ -405,6 +646,10 @@ switch (cmd) {
   case "bgm": cmdBgm(); break;
   case "show": cmdShow(); break;
   case "render": cmdRender(); break;
+  case "freehand": cmdFreehand(); break;
+  case "mix": cmdMix(); break;
+  case "batch": cmdBatch(); break;
+  case "selftest": cmdSelftest(); break;
   case "normalize": cmdNormalize(); break;
   case "install": {
     const r = spawnSync("bash", [join(HERE, "install-supercollider.sh"), ...(process.argv.includes("--user") ? ["--user"] : [])], { stdio: "inherit" });

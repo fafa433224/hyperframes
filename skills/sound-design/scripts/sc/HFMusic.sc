@@ -320,7 +320,8 @@ HFSeq {
                         woodblock: opts[\woodblock] ? \hf_woodblock,
                         tamb: opts[\tamb] ? \hf_tambourine,
                         cabasa: opts[\cabasa] ? \hf_cabasa,
-                        agogo: opts[\agogo] ? \hf_agogo
+                        agogo: opts[\agogo] ? \hf_agogo,
+                        guira: opts[\guira] ? \hf_shaker
                 );
                 var t = startTime;
                 var hitsOf = { |key| p[key] ? [] };   // patterns may omit optional slots
@@ -400,6 +401,10 @@ HFSeq {
                                 };
                                 if(hitsOf.(\agogo).includes(step)) {
                                         score.instr(kit[\agogo], time, (amp: pr.range(0.25, 0.4) * vel));
+                                };
+                                if(hitsOf.(\guira).includes(step) and: { pr.next < (0.35 + (energy * 0.65)) }) {
+                                        score.instr(kit[\guira], time, (amp: pr.range(0.18, 0.32) * vel,
+                                                pan: pr.range(0.15, 0.35)));
                                 };
                         };
                         // fill at the end of every 4th bar when energetic

@@ -54,7 +54,7 @@ HFPhysical {
                                 [1, 0.55, 0.34, 0.2, 0.12],
                                 [4.5, 3.2, 2.6, 2.1, 1.7]
                         ], rub);
-                        sig = partials * env * (gainDb.dbamp) * LFNoise2.kr(0.4).range(0.7, 1.1);
+                        sig = partials * env * (gainDb.dbamp) * LFNoise1.kr(0.4).range(0.7, 1.1);
                         Out.ar(out, Pan2.ar(sig, pan));
                         Out.ar(revBus, Pan2.ar(sig, pan) * rev * 0.5);
                         Out.ar(dlyBus, Pan2.ar(sig, pan) * dly * 0.5);
@@ -99,9 +99,9 @@ HFPhysical {
                         breath = BrownNoise.ar(0.08);
                         buzz = Pulse.ar(freq, 0.48, 0.5);
                         formants = Mix.ar([
-                                Formlet.ar(buzz + breath, 320 + (LFNoise2.kr(0.7).range(0, 220)), 0.006, 0.12),
-                                Formlet.ar(buzz + breath, 900 + (LFNoise2.kr(0.5).range(0, 400)), 0.006, 0.09),
-                                Formlet.ar(buzz + breath, 1600 + (LFNoise2.kr(0.3).range(0, 700)), 0.006, 0.07)
+                                Formlet.ar(buzz + breath, 320 + (LFNoise1.kr(0.7).range(0, 220)), 0.006, 0.12),
+                                Formlet.ar(buzz + breath, 900 + (LFNoise1.kr(0.5).range(0, 400)), 0.006, 0.09),
+                                Formlet.ar(buzz + breath, 1600 + (LFNoise1.kr(0.3).range(0, 700)), 0.006, 0.07)
                         ]) * 0.35;
                         sig = (buzz * 0.25 + formants + breath) * env * (gainDb.dbamp);
                         Out.ar(out, Pan2.ar(sig, pan));

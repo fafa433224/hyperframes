@@ -120,8 +120,9 @@ HFSynthLib {
         *ensure {
                 defs.notNil.if { ^this };
                 defs = HFFX.defs ++ HFInstruments.defs ++ HFInstruments2.defs
-                        ++ HFDrums.defs ++ HFPhysical.defs ++ HFGrain.defs ++ HFSpectral.defs
-                        ++ HFSfx.defs ++ HFSfxNature.defs ++ HFSfxSci.defs;
+                        ++ HFDrums.defs ++ HFDrums2.defs ++ HFPhysical.defs ++ HFGrain.defs
+                        ++ HFSpectral.defs ++ HFSfx.defs ++ HFSfxNature.defs ++ HFSfxSci.defs
+                        ++ HFSfxWorld.defs;
                 ^this
         }
 
@@ -137,21 +138,27 @@ HFScore {
         var <>commands, <>duration = 30, <nextID = 2000, <rootGroup = 1000;
         var nextSeq = 0;                    // submission order: ties sort deterministically
         var <>convUsed = false;             // true once the conv reverb engine is attached
-        var <>reverbAmount = 0.3, <>delayAmount = 0.15, <>masterDrive = 0.1;
+        var <>reverbAmount = 0.3, <>delayAmount = 0.15, <>masterDrive = 0.1, <>masterAir = 0.5;
         var <>tail = 4.0;          // seconds rendered past the last event (reverb ring)
         var <>bufCommands;         // buffer alloc/fill/gen — staged BEFORE all events
         var <nextBufNum = 200;     // buffer ids for generated IRs / grain sources
+        var <>seedPr;               // server-side noise seeds (one per voice, deterministic)
+        var customDefs;             // SynthDefs registered by the patch itself (def_)
         classvar <>current;
 
         *open { |duration = 30, opts = nil|
                 var s = this.new;
                 HFSynthLib.ensure;
                 s.duration = duration;
+                s.seedPr = HFPr(20260101);   // fixed master seed; --seed varies it below
                 if(opts.notNil) {
                         s.reverbAmount = opts[\reverb] ? s.reverbAmount;
                         s.delayAmount = opts[\delay] ? s.delayAmount;
                         s.masterDrive = opts[\drive] ? s.masterDrive;
+                        s.masterAir = opts[\air] ? s.masterAir;
                         s.tail = opts[\tail] ? s.tail;
+                        // a caller-supplied seed also reseeds the server-side noise
+                        if(opts[\seed].notNil) { s.seedPr = HFPr(opts[\seed].asInteger) };
                 };
                 s.commands = List.new;
                 s.bufCommands = List.new;
@@ -169,7 +176,7 @@ HFScore {
                 s.add(0, [\s_new, \hf_dly, 1502, 1, 1000,
                         \inBus, HFBus.delay, \outBus, HFBus.master, \wet, s.delayAmount]);
                 s.add(0, [\s_new, \hf_master, 1503, 1, 1000,
-                        \inBus, HFBus.master, \outBus, HFBus.out, \drive, s.masterDrive]);
+                        \inBus, HFBus.master, \outBus, HFBus.out, \drive, s.masterDrive, \air, s.masterAir]);
                 current = s;
                 ^s
         }
@@ -219,7 +226,8 @@ HFScore {
                 var chain = commands.select { |c| (c[2][0] != \g_new) and: { isChain.value(c[2]) } };
                 var rest = commands.reject { |c| (c[2][0] == \g_new) or: { isChain.value(c[2]) } };
                 var strip = { |list| list.collect { |c| [c[0], c[2]] } };
-                ^HFSynthLib.dRecvCommands ++ strip.(head) ++ bufCommands.asArray
+                var custom = (customDefs ? List.new).collect { |d| [0, [\d_recv, d.asBytes]] };
+                ^HFSynthLib.dRecvCommands ++ custom ++ strip.(head) ++ bufCommands.asArray
                         ++ strip.(chain)
                         ++ strip.(rest.asArray.sort { |a, b|
                                 (a[0] < b[0]) or: { (a[0] == b[0]) and: { a[1] < b[1] } } })
@@ -252,8 +260,24 @@ HFScore {
                 var cmd = [\s_new, name.asSymbol, id, 0, 1000];  // addToHead: voices run before FX/master
                 if(args.notNil) { args.keysValuesDo { |k, v| cmd = cmd.add(k).add(v) } };
                 if(gainDb != 0.0) { cmd = cmd.add(\gainDb).add(gainDb) };
+                // Every voice also carries a randSeed drawn from the score's own
+                // seeded PRNG, so the OSC itself is reproducible (and any server
+                // build that honors randSeed gets fully deterministic noise).
+                cmd = cmd.add(\randSeed).add(seedPr.int(1, 2147483000));
                 this.add(time, cmd);
                 ^id
+        }
+
+        // Register a custom SynthDef with this score — the freehand escape hatch.
+        // A patch may define brand-new instruments inline and play them exactly like
+        // the built-in bank: HFScore.current.def_(SynthDef(\my_voice, { ... })) then
+        // instr(\my_voice, time, (freq: 440, amp: 0.3)). Chainable.
+        def_ { |synthDef|
+                if(synthDef.notNil) {
+                        customDefs = customDefs ? List.new;
+                        customDefs.add(synthDef);
+                };
+                ^this
         }
 
         // An SFX preset (possibly several synths / a texture stream).

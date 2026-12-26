@@ -6,7 +6,7 @@
 //              HyperFrames audio rules (-16..-14 LUFS, -1 dBTP, no clipping, no silence).
 
 import { spawnSync } from "node:child_process";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, statSync, unlinkSync } from "node:fs";
 
 /** @param {string[]} args */
 function ffmpeg(args) {
@@ -120,6 +120,12 @@ export function normalize(inPath, outPath, opts = {}) {
     } catch {}
   }
   if (!measured || !measured.input_i) throw new Error("loudnorm measurement failed");
+  // very short or near-silent material measures -inf: linear mode would blow up.
+  // Fall back to dynamic single-pass for those.
+  const inputI = Number(measured.input_i);
+  const usable = Number.isFinite(inputI) && inputI > -70
+    && Number.isFinite(Number(measured.input_tp));
+  if (!usable) measured = null;
 
   /** run the apply filter chain; @param {number} [extraGain] corrective
    *  post-gain — applied AFTER loudnorm so it is not re-tracked away */
@@ -127,7 +133,9 @@ export function normalize(inPath, outPath, opts = {}) {
     const filters = [];
     if (gainDb !== 0) filters.push(`volume=${gainDb}dB`);
     filters.push(
-      `loudnorm=I=${lufs}:TP=${tp}:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true:print_format=none`,
+      measured
+        ? `loudnorm=I=${lufs}:TP=${tp}:LRA=11:measured_I=${measured.input_i}:measured_TP=${measured.input_tp}:measured_LRA=${measured.input_lra}:measured_thresh=${measured.input_thresh}:offset=${measured.target_offset}:linear=true:print_format=none`
+        : `loudnorm=I=${lufs}:TP=${tp}:LRA=11:print_format=none`,
     );
     if (extraGain) filters.push(`volume=${extraGain.toFixed(2)}dB`);
     if (fadeIn > 0) filters.push(`afade=t=in:st=0:d=${fadeIn}`);
@@ -162,4 +170,80 @@ export function normalize(inPath, outPath, opts = {}) {
 export function cueGain(sfxLoudness, bedLoudness, over = 4) {
   if (sfxLoudness === null || bedLoudness === null) return 0;
   return Math.round((bedLoudness - sfxLoudness + over) * 10) / 10;
+}
+
+/** True when the ffmpeg build carries a given filter (probed once per process). */
+const filterCache = new Map();
+function hasFilter(name) {
+  if (filterCache.has(name)) return filterCache.get(name);
+  const r = spawnSync("ffmpeg", ["-hide_banner", "-nostdin", "-filters"], { encoding: "utf8" });
+  const ok = r.status === 0 && new RegExp(`\\s${name}\\s`).test(r.stdout || "");
+  filterCache.set(name, ok);
+  return ok;
+}
+
+/**
+ * Mix a narration track over a music/effects bed with sidechain ducking — the
+ * single biggest "listening quality" move for voice-led video: the bed breathes
+ * out of the way whenever the voice speaks, and the result is mastered to spec.
+ *
+ * The voice itself gets a broadcast polish chain (rumble cut, de-ess, presence)
+ * before mixing, de-ess skipped automatically when the filter is unavailable.
+ *
+ * @param {string} voicePath
+ * @param {string} bedPath
+ * @param {string} outPath
+ * @param {{duck?: number, lufs?: number, tp?: number, deess?: boolean,
+ *          fadeIn?: number, fadeOut?: number, pad?: number}} opts
+ */
+export function mixVoice(voicePath, bedPath, outPath, opts = {}) {
+  const duck = opts.duck ?? 6;           // dB the bed dips under speech
+  const lufs = opts.lufs ?? -14;         // final mix loudness
+  const tp = opts.tp ?? -1.5;
+  const pad = opts.pad ?? 0.12;           // lead-in silence before the voice
+  if (!existsSync(voicePath)) throw new Error(`no voice file at ${voicePath}`);
+  if (!existsSync(bedPath)) throw new Error(`no bed file at ${bedPath}`);
+
+  // voice polish: rumble cut, de-ess, presence lift for speech clarity.
+  // deesser takes normalized frequency (fraction of the sample rate, 48 kHz here)
+  const vFilters = ["highpass=f=70"];
+  if ((opts.deess ?? true) && hasFilter("deesser")) {
+    vFilters.push("deesser=i=0.5:m=0.5:f=0.135");
+  }
+  vFilters.push("equalizer=f=3000:t=q:w=2:g=1.5", "equalizer=f=6500:t=q:w=2:g=1");
+  const voiceChain = vFilters.join(",");
+
+  // pad the voice to the bed's length so amix keeps the bed's timeline
+  const bedDur = probeDuration(bedPath) ?? 0;
+  const padPart = `adelay=${Math.round(pad * 1000)}|${Math.round(pad * 1000)}`;
+  const voicePart = bedDur > 0
+    ? `${padPart},${voiceChain},apad=whole_dur=${bedDur.toFixed(3)}`
+    : `${padPart},${voiceChain},apad`;
+
+  // sidechain ducking: the bed compresses while the voice speaks.
+  const ratio = Math.max(2, Math.min(20, duck));
+  const mkGraph = (amixTail) => [
+    `[0:a]${voicePart}[voice];`,
+    `[1:a]anull[bedraw];`,
+    `[bedraw][voice]sidechaincompress=threshold=0.05:ratio=${ratio}:attack=8:release=400:makeup=1:link=average[bed];`,
+    `[voice][bed]${amixTail}`,
+  ].join("");
+  const tmp = `${outPath}.mix.wav`;
+  const run = (graph) => ffmpeg([
+    "-y", "-i", voicePath, "-i", bedPath,
+    "-filter_complex", graph,
+    "-map", "[mix]", "-c:a", "pcm_f32le", tmp,
+  ]);
+  let r1 = run(mkGraph("amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[mix]"));
+  if (r1.status !== 0) {
+    // older ffmpeg without amix normalize option
+    r1 = run(mkGraph("amix=inputs=2:duration=longest:dropout_transition=0[mix]"));
+    if (r1.status !== 0) {
+      throw new Error("mix failed: " + (r1.stderr || "").split("\n").slice(-4).join(" "));
+    }
+  }
+  // master the mix to spec (reuse the verified normalizer), then land it
+  const out = normalize(tmp, outPath, { lufs, tp, fadeIn: opts.fadeIn ?? 0, fadeOut: opts.fadeOut ?? 0 });
+  try { unlinkSync(tmp); } catch {}
+  return out;
 }
