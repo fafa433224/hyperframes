@@ -137,7 +137,10 @@ Using Claude Code, Codex, Cursor, or another coding agent? Install the skills on
 ### Give your coding agent the skills (recommended)
 
 ```bash
-npx skills add heygen-com/hyperframes     # pick "Core Skills" in the picker
+# this fork — includes /sound-design:
+npx skills add fafa433224/hyperframes       # pick "Core Skills" in the picker
+# upstream, without the fork's sound-design skill:
+# npx skills add heygen-com/hyperframes
 # or, with no picker (scripts, CI):
 npx hyperframes skills update
 ```
@@ -146,7 +149,7 @@ Then try: _Using `/hyperframes`, create a 10-second product intro with a fade-in
 
 ### Agent skills marketplace
 
-Primary entry: [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json). Point any agent that reads that file at this repo, then install `hyperframes@hyperframes`. Claude Code and Codex manifests are included for those agents; they are not required for the generic marketplace path.
+Primary entry: [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json). Point any agent that reads that file at this repo, then install `hyperframes@hyperframes`. Claude Code and Codex manifests are included for those agents; they are not required for the generic marketplace path. On this fork, add `fafa433224/hyperframes` as the marketplace instead of `heygen-com/hyperframes` so the bundled `/sound-design` skill installs too.
 
 ```bash
 # Agents that use .agents/plugins/marketplace.json:
