@@ -23,6 +23,7 @@ const guards = [
   "hyperframes/scripts/lib",
   "media-use/scripts/lib",
   "figma/scripts/lib",
+  "sound-design/scripts/lib",
   "community/agent-wrapped/scripts/lib",
 ].map((dir) => join(skillsRoot, dir, "windows-exe-search.mjs"));
 const realPlatform = process.platform;

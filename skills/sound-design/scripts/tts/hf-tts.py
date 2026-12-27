@@ -35,6 +35,8 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
+from trusted_program import find_program
+
 # Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
 # every platform; say so rather than depending on the console's code page. Carry
 # `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
@@ -88,13 +90,13 @@ def kokoro():
 # ------------------------------------------------------------------ audio ----
 
 def run_ffmpeg(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", *args],
+    return subprocess.run([find_program("ffmpeg"), "-hide_banner", "-nostdin", *args],
                           capture_output=True, text=True)
 
 
 def probe(path: Path) -> dict:
     r = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries",
+        [find_program("ffprobe"), "-v", "error", "-show_entries",
          "format=duration", "-of", "default=nw=1:nk=1", str(path)],
         capture_output=True, text=True)
     try:

@@ -5,6 +5,7 @@
 //              that was checked. This is what keeps every render inside the
 //              HyperFrames audio rules (-16..-14 LUFS, -1 dBTP, no clipping, no silence).
 
+import "./windows-exe-search.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, statSync, unlinkSync } from "node:fs";
 

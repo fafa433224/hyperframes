@@ -22,6 +22,7 @@
 // Seeded scheduling makes the arrangement reproducible; stochastic noise sources
 // (WhiteNoise & friends) are re-drawn per render — two takes of one performance.
 
+import "./lib/windows-exe-search.mjs";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {

@@ -23,6 +23,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
+from trusted_program import find_program
+
 # Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
 # every platform; say so rather than depending on the console's code page. Carry
 # `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
@@ -81,7 +83,7 @@ def load_indexes(codename, dist_id):
         print(f"index: {comp} ({url})")
         dest = f"/tmp/hf-pkgs-{codename}-{comp}.gz"
         if not os.path.exists(dest):
-            r = subprocess.run(["curl", "-sfL", "--retry", "3", "-o", dest, url])
+            r = subprocess.run([find_program("curl"), "-sfL", "--retry", "3", "-o", dest, url])
             if r.returncode != 0:
                 print(f"  (unavailable, skipping)")
                 continue
@@ -112,7 +114,7 @@ def load_indexes(codename, dist_id):
 
 
 def installed_set():
-    out = subprocess.run(["dpkg-query", "-W", "-f=${Package}\t${Status}\n"],
+    out = subprocess.run([find_program("dpkg-query"), "-W", "-f=${Package}\t${Status}\n"],
                         capture_output=True, text=True).stdout
     inst = set()
     for line in out.splitlines():
@@ -183,7 +185,7 @@ def download_and_extract(todo, mirror, prefix):
         dest = os.path.join(outdir, url.rsplit("/", 1)[-1])
         if os.path.exists(dest) and os.path.getsize(dest) > 0:
             return dest
-        r = subprocess.run(["curl", "-sfL", "--retry", "3", "-o", dest, url])
+        r = subprocess.run([find_program("curl"), "-sfL", "--retry", "3", "-o", dest, url])
         if r.returncode != 0:
             raise RuntimeError(f"download failed: {url}")
         return dest
@@ -193,7 +195,7 @@ def download_and_extract(todo, mirror, prefix):
     print(f"downloaded {len(todo)} packages")
     for d in todo:
         deb = os.path.join(outdir, d["Filename"].rsplit("/", 1)[-1])
-        subprocess.run(["dpkg-deb", "-x", deb, prefix], check=True)
+        subprocess.run([find_program("dpkg-deb"), "-x", deb, prefix], check=True)
     print(f"extracted into {prefix}")
 
 

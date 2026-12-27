@@ -15,6 +15,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from trusted_program import find_program
+
 # Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
 # every platform; say so rather than depending on the console's code page. Carry
 # `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
@@ -79,7 +81,7 @@ def run(cmd: list[str]) -> subprocess.CompletedProcess:
 
 
 def probe_dur(p: Path) -> float:
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+    r = subprocess.run([find_program("ffprobe"), "-v", "error", "-show_entries", "format=duration",
                         "-of", "default=nw=1:nk=1", str(p)], capture_output=True, text=True)
     return float(r.stdout.strip())
 
@@ -90,7 +92,7 @@ def main() -> int:
     for i, (t, text, voice, character) in enumerate(SCRIPT):
         line_wav = OUT / f"line-{i:02d}.wav"
         if not line_wav.exists():
-            cmd = ["python3", str(TTS), "say", text, "--voice", voice,
+            cmd = [sys.executable, str(TTS), "say", text, "--voice", voice,
                    "--out", str(line_wav), "--json"]
             if character:
                 cmd += ["--character", character]
@@ -112,7 +114,7 @@ def main() -> int:
 
     # build the placed voice track: 180 s of silence, each line mixed at its time
     voice_track = OUT / "voice-track.wav"
-    fc = ["ffmpeg", "-y"]
+    fc = [find_program("ffmpeg"), "-y"]
     fc += ["-f", "lavfi", "-t", f"{TOTAL}", "-i", "anullsrc=r=48000:cl=stereo"]
     for seg in timeline:
         fc += ["-i", str(OUT / f"line-{seg['i']:02d}.wav")]
