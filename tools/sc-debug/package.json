@@ -1,16 +1,16 @@
 {
-  "name": "scripts",
+  "name": "sc-debug",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
+  "private": true,
+  "description": "SuperCollider bug-hunt forensics and headless tooling for the sound-design skill (dev scratch space)",
   "license": "ISC",
-  "type": "commonjs",
+  "author": "",
+  "type": "module",
+  "scripts": {
+    "test": "node --test rule-test.mjs"
+  },
   "dependencies": {
+    "playwright": "^1.49.0",
     "z-ai-web-dev-sdk": "^0.0.18"
   }
 }

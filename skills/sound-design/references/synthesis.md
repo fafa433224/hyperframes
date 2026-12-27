@@ -6,13 +6,13 @@ A patch is a SuperCollider file the CLI renders offline. The contract is small: 
 
 Beyond the classic instrument bank, five engines unlock sounds the old library could not make:
 
-| Engine | Voices | What it is |
-| --- | --- | --- |
-| `HFGrain` | `\hf_grain_cloud`, `\hf_grain_shimmer`, `\hf_grain_pad`, `\hf_grain_stutter`, `\hf_grain_buf` | granular clouds, octave shimmer, FM-grain pads, glitch stutters; `HFGrain.attachSource(score, \pad)` synthesizes a GrainBuf source buffer in the language |
-| `HFSpectral` | `\hf_spec_shimmer`, `\hf_spec_warp`, `\hf_spec_freeze`, `\hf_spec_vocode`, `\hf_spec_scatter` | FFT-domain voices: bin-shifting shimmer, morphing combs, frozen spectra, a vowel-morphing vocoder choir (all core PV UGens) |
-| `HFPhysical` | `\hf_ks_string`, `\hf_kalimba`, `\hf_glass_harp`, `\hf_steelpan`, `\hf_water_drop`, `\hf_tube_drone`, `\hf_bowed_bar`, `\hf_waterphone`, `\hf_dwg_pluck`, `\hf_dwg_bowed` | Karplus-Strong strings, physical bodies, bowed metal; the DWG voices appear automatically when sc3-plugins waveguides are built in |
-| `HFSpaces` | convolution reverb | `HFScore.open(d, (reverbEngine: \conv, ir: \cave))` — impulse responses generated from seeded noise (hall/chamber/plate/cave/underwater/bright_room/cathedral), prepared for PartConv inside the score |
-| `HFTuning` | any style, any voice | microtuning: `(tuning: \just)` / `\slendro` / `\pelog` / `\hijaz` / `\bayati` / `\edo17`... retunes chords, arps, bass and melody |
+| Engine       | Voices                                                                                                                                                                    | What it is                                                                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `HFGrain`    | `\hf_grain_cloud`, `\hf_grain_shimmer`, `\hf_grain_pad`, `\hf_grain_stutter`, `\hf_grain_buf`                                                                             | granular clouds, octave shimmer, FM-grain pads, glitch stutters; `HFGrain.attachSource(score, \pad)` synthesizes a GrainBuf source buffer in the language                                              |
+| `HFSpectral` | `\hf_spec_shimmer`, `\hf_spec_warp`, `\hf_spec_freeze`, `\hf_spec_vocode`, `\hf_spec_scatter`                                                                             | FFT-domain voices: bin-shifting shimmer, morphing combs, frozen spectra, a vowel-morphing vocoder choir (all core PV UGens)                                                                            |
+| `HFPhysical` | `\hf_ks_string`, `\hf_kalimba`, `\hf_glass_harp`, `\hf_steelpan`, `\hf_water_drop`, `\hf_tube_drone`, `\hf_bowed_bar`, `\hf_waterphone`, `\hf_dwg_pluck`, `\hf_dwg_bowed` | Karplus-Strong strings, physical bodies, bowed metal; the DWG voices appear automatically when sc3-plugins waveguides are built in                                                                     |
+| `HFSpaces`   | convolution reverb                                                                                                                                                        | `HFScore.open(d, (reverbEngine: \conv, ir: \cave))` — impulse responses generated from seeded noise (hall/chamber/plate/cave/underwater/bright_room/cathedral), prepared for PartConv inside the score |
+| `HFTuning`   | any style, any voice                                                                                                                                                      | microtuning: `(tuning: \just)` / `\slendro` / `\pelog` / `\hijaz` / `\bayati` / `\edo17`... retunes chords, arps, bass and melody                                                                      |
 
 The extended bank (orchestral hybrids, world instruments, modern electronic) lives
 in the `presets` list: cello, bowed-string section, flute, timpani, tubular bells,
@@ -57,7 +57,7 @@ HFScore.current.save;
 
 ## Instruments (also in `presets`)
 
-Keys: piano (MdaPiano when sc3-plugins is installed), epiano, organ, music_box, bell, marimba, vibraphone, glockenspiel, pluck, harp. Strings/pads: strings, pad_warm, pad_cinematic, pad_shimmer, choir, voice_oo. Bass: bass_sub, bass_synth, bass_pluck, bass_808, wobble_bass. Leads: lead_saw, lead_supersaw, lead_fm, lead_square, neon, brass, chip. Percussion: kick, kick_punch, kick_808, snare, snare_rock, snare_808, clap, hat_closed, hat_open, ride, crash, tom, rim, cowbell, shaker, taiko, sidestick (all names as `hf_*`).
+Keys: piano (MdaPiano when sc3-plugins is installed), epiano, organ, music*box, bell, marimba, vibraphone, glockenspiel, pluck, harp. Strings/pads: strings, pad_warm, pad_cinematic, pad_shimmer, choir, voice_oo. Bass: bass_sub, bass_synth, bass_pluck, bass_808, wobble_bass. Leads: lead_saw, lead_supersaw, lead_fm, lead_square, neon, brass, chip. Percussion: kick, kick_punch, kick_808, snare, snare_rock, snare_808, clap, hat_closed, hat_open, ride, crash, tom, rim, cowbell, shaker, taiko, sidestick (all names as `hf*\*`).
 
 Common instrument args: `bright` (0..1), `cutoff`/`res` (filter), `detune`, `atk`/`rel` on pads, `ratio`/`index` on FM. Send amounts `rev`/`dly` (0..1) route to the score's buses.
 
@@ -77,4 +77,4 @@ These are the rules every built-in voice follows — follow them and the sound i
 
 - Render `--raw` to hear the pre-master mix.
 - `ERROR` lines from sclang name the missing piece; the most common are un-parenthesized comparisons (`(x < y) and: { ... }` — binary operators all bind left-to-right in sclang) and `var` declarations after statements.
-- The catalog is the source of truth: `node scripts/hf-sc.mjs presets`.
+- The catalog is the source of truth: `node <SKILL_DIR>/scripts/hf-sc.mjs presets`.

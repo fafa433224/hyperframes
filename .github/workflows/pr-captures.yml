@@ -19,7 +19,7 @@ on:
 # A comment run gets a group of its own: anyone's comment starts one, and only the recheck job's group may cancel.
 concurrency:
   group: pr-captures-${{ github.event.pull_request.number || (github.event_name == 'issue_comment' && github.run_id) || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   captures:

@@ -33,7 +33,7 @@ jobs:
   sync:
     name: Publish changed skills
     # A dispatch runs this file from the chosen branch, so only main may reach the token.
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'heygen-com/hyperframes' && github.ref == 'refs/heads/main'
     # The token is an environment secret; the environment admits only main.
     environment: clawhub
     runs-on: ubuntu-latest

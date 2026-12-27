@@ -11,7 +11,7 @@
       "files": 4
     },
     "hyperframes": {
-      "hash": "0e4899e6eb394dab",
+      "hash": "50ddac5bd8f15004",
       "files": 87
     },
     "hyperframes-cli": {
@@ -23,7 +23,7 @@
       "files": 13
     },
     "media-use": {
-      "hash": "98c310b5550fcfb4",
+      "hash": "c96f4a3915fb39d1",
       "files": 141
     },
     "remotion-to-hyperframes": {
@@ -37,6 +37,10 @@
     "slideshow": {
       "hash": "b4898643be685816",
       "files": 2
+    },
+    "sound-design": {
+      "hash": "ce6cccf6a4faaf20",
+      "files": 55
     },
     "style-sampling": {
       "hash": "ad3673f4b87b6b95",

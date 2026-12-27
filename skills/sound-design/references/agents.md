@@ -9,11 +9,11 @@ point of view.
 
 ```bash
 cd <your-repo>     # the hyperframes checkout
-node skills/sound-design/scripts/hf-sc.mjs install        # SuperCollider (headless)
-node skills/sound-design/scripts/hf-sc.mjs selftest      # end-to-end check (~30 s)
-bash  skills/sound-design/scripts/install-quarks.sh      # optional: ATK, Vowel,
+node <SKILL_DIR>/scripts/hf-sc.mjs install        # SuperCollider (headless)
+node <SKILL_DIR>/scripts/hf-sc.mjs selftest      # end-to-end check (~30 s)
+bash <SKILL_DIR>/scripts/install-quarks.sh      # optional: ATK, Vowel,
                                                           # Feedback, BatLib, MathLib
-bash  skills/sound-design/scripts/install-tts.sh          # optional: Kokoro voice
+bash <SKILL_DIR>/scripts/install-tts.sh          # optional: Kokoro voice
 ```
 
 `doctor` reports what's missing; `selftest` proves the engine end to end.
@@ -21,7 +21,7 @@ bash  skills/sound-design/scripts/install-tts.sh          # optional: Kokoro voi
 ## The whole engine in five commands
 
 ```bash
-SK=skills/sound-design/scripts
+SK=<SKILL_DIR>/scripts
 
 node $SK/hf-sc.mjs sfx whoosh --out sfx.wav                 # one effect (230+ names)
 node $SK/hf-sc.mjs bgm trap --out bgm.wav --duration 90     # scored music bed (50 styles)
@@ -65,11 +65,11 @@ invent instruments (`references/freehand.md`). **Voice**: `scripts/tts/hf-tts.py
 
 ## Where the knowledge lives
 
-| Want | Read |
-| --- | --- |
-| Effects catalog + placement | `references/sfx.md` |
-| Music styles + arrangement | `references/music.md` |
+| Want                           | Read                                                 |
+| ------------------------------ | ---------------------------------------------------- |
+| Effects catalog + placement    | `references/sfx.md`                                  |
+| Music styles + arrangement     | `references/music.md`                                |
 | Custom patches / total freedom | `references/freehand.md` + `references/synthesis.md` |
-| Voice (Kokoro) | `references/tts.md` |
-| Install / troubleshooting | `references/install.md` + `references/quality.md` |
-| Full agent workflow for video | `skills/hyperframes/references/sound.md` |
+| Voice (Kokoro)                 | `references/tts.md`                                  |
+| Install / troubleshooting      | `references/install.md` + `references/quality.md`    |
+| Full agent workflow for video  | `hyperframes/references/sound.md`                    |

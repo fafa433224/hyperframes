@@ -33,15 +33,15 @@ class libraries) and `scripts/install-tts.sh` (the Kokoro voice).
 
 ## The sound layer at a glance
 
-| Task | Command (run from repo root) |
-| --- | --- |
-| One effect on an action | `node skills/sound-design/scripts/hf-sc.mjs sfx NAME --out f.wav` |
-| A music bed | `... bgm STYLE --out f.wav --duration S` (trap, amapiano, lofi, tango, ... 50 styles) |
-| Whole soundtrack (bed + timed cues, one file) | `... show --out f.wav --duration S --cues cues.json --bgm bgm.json` |
-| Any SuperCollider the story needs | `... freehand 'CODE' --out f.wav` |
-| Voice-over (Kokoro TTS) | `python3 skills/sound-design/scripts/tts/hf-tts.py say "..." --voice af_heart --out v.wav` |
-| Voice over music, ducked + mastered | `... mix --voice v.wav --bed bed.wav --out final.wav` |
-| Parallel batch | `... batch jobs.json --jobs 2` |
+| Task                                          | Command (run from repo root)                                                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| One effect on an action                       | `node skills/sound-design/scripts/hf-sc.mjs sfx NAME --out f.wav`                          |
+| A music bed                                   | `... bgm STYLE --out f.wav --duration S` (trap, amapiano, lofi, tango, ... 50 styles)      |
+| Whole soundtrack (bed + timed cues, one file) | `... show --out f.wav --duration S --cues cues.json --bgm bgm.json`                        |
+| Any SuperCollider the story needs             | `... freehand 'CODE' --out f.wav`                                                          |
+| Voice-over (Kokoro TTS)                       | `python3 skills/sound-design/scripts/tts/hf-tts.py say "..." --voice af_heart --out v.wav` |
+| Voice over music, ducked + mastered           | `... mix --voice v.wav --bed bed.wav --out final.wav`                                      |
+| Parallel batch                                | `... batch jobs.json --jobs 2`                                                             |
 
 Catalogs, params, placement rules, custom-patch API and the voice guide:
 `skills/sound-design/references/` (`sfx.md`, `music.md`, `freehand.md`,

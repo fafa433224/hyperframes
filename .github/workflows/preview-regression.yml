@@ -16,7 +16,7 @@ on:
 
 concurrency:
   group: preview-regression-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   changes:

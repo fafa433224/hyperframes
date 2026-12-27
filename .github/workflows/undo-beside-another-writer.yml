@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: undo-beside-another-writer-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   undo:

@@ -2,9 +2,9 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, "/home/z/.venv/lib/python3.12/site-packages")
+sys.path.insert(0, __import__("site").getusersitepackages())
 
-MODELS = Path("/home/z/my-project/.tts-models")
+MODELS = Path.home() / ".local/share/hyperframes/tts"
 OUT = Path("/tmp/tts-test")
 OUT.mkdir(exist_ok=True)
 

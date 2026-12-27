@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # encode-final.sh — frames + final audio -> THE-MACHINE-THAT-DREAMS-IN-SOUND.mp4
 set -euo pipefail
-cd /home/z/my-project/video-dream
+cd "1001 1001dirname "$0")"
 
 echo "== 1) frames -> h264 (high quality, yuv420p) =="
 ffmpeg -y -hide_banner -nostdin -loglevel error \

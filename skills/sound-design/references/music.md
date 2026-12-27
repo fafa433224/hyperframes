@@ -10,59 +10,59 @@ Each style arranges itself over the requested duration — intro, build, peak, o
 
 ## Styles
 
-| Style | Feel | Drums | Palette |
-| --- | --- | --- | --- |
-| cinematic | wide, patient, hopeful-melancholic | none | cinematic pads, strings, music box, sub |
-| epic_trailer | braams, taiko, supersaw at the peak | taiko | + supersaw lead |
-| orchestral_hybrid | strings + harp + piano, big hits | taiko (half-time) | |
-| triumphant | major-key brass theme | rock-taiko | brass lead |
-| uplifting | bright modern pulse, corporate-explainer | four-on-floor | plucks, saw lead |
-| synthwave | neon, wobble bass, wide leads | four-on-floor | |
-| techno | dark drive | four-on-floor | neon lead, wobble bass |
-| minimal_pulse | restrained tension bed | four-on-floor | shimmer pad, FM lead |
-| lofi | warm swing, tape-ish, study-calm | boom-bap | e-piano, vibes |
-| ambient | slow shimmer, no pulse | none | shimmer pads, voice pad |
-| jazz_lounge | walking bass, brushed ride | swing kit | e-piano, vibes |
-| playful | marimba bounce, glockenspiel | backbeat | |
-| fantasy | harp arpeggios, choir, wonder | none | harp, glockenspiel, choir |
-| chiptune | 8-bit bounce | backbeat | pulse/chip voices |
-| tension | pulse, dread, short releases | half-time | |
-| horror | dissonant cluster, no pulse | none | hungarian-minor pads, bells |
-| waltz | 3/4 music-box dance | none | music box, harp |
-| gamelan_dreams | slendro-tuned ombak metallophones | hand drums | gamelan pairs, kalimba (microtuned) |
-| maqam_lament | hijaz-tuned ney-ish lament, drone bass | none | flute lead, sitar, choir (microtuned) |
-| celtic_myth | bowed drones, tin-whistle flight | djembe/woodblock | bowed strings, flute |
-| post_rock | wordless crescendo worship | half-time + swells | bowed swells into supersaw |
-| neon_city | tape-warped vaporwave | slow boom-bap | e-piano, vibes, FM lead |
-| industrial | metal hits, formant aggression | breakbeat | grain stutter, dub bass |
-| cosmic_drift | just-intonation cathedral granular | none | grain shimmer, spectral shimmer, vocode pad |
-| tribal_epic | taiko + djembe procession | hand drums | gamelan, choir, brass |
-| bossa_nova | nylon strings on a warm evening | bossa rim/shaker/ride | KS-string chords, flute |
-| crystal_cave | glass-harp light, water drops | none | glass harp, water drops, celesta |
-| deep_ocean | sub drone, whale-song sweeps | none | grain pad, formant whale, spectral shimmer |
-| retro_horror | analog dread, theremin scream | half-time | theremin lead, bells |
-| trap | 808 glide subs, hat rolls, dark shimmer | trap (16th hats) | 808 bass, FM lead, bells |
-| drill | sliding 808s, sliding synths | drill | grain stutter, FM lead |
-| afrobeats | rolling marimba optimism | afrobeat rim/shaker | marimba, flute |
-| amapiano | log-drum bounce, organ chords | amapiano | log drum, e-piano, FM lead |
-| dancehall | skanking digital roots | dembow | plucks, FM lead |
-| reggaeton | dembow heat | dembow | marimba, FM lead |
-| moombahton | slow-burn dembob synth storm | dembow | dub bass, supersaw |
-| disco_funk | wah bass, open hats, strings | disco | pluck bass, vibes, saw lead |
-| kpop | punch-pop, strings under supersaw | kpop | brass-tinged pop stack |
-| gospel | organ + choir hymn swell | gospel + tambourine | organ, choir, voice pad |
-| baroque | meantone plucks and counterpoint | none | pluck ensemble, flute |
-| ragtime | swung piano rag | backbeat + swing | piano, pluck bass |
-| western | KS-string dust, whistle flute | none | bowed strings, flute |
-| koto_japan | slendro koto plucks, temple blocks | hand drums | plucks, taiko, woodblocks |
-| guzheng_china | pentatonic harp glissandi | none | harp arps, flute |
-| bollywood | sitar/sitar over dhol tabla | bhangra | sitar, strings, dhol, tabla |
-| balkan_brass | hungarian-minor brass circus | balkan + tambourine | brass leads |
-| klezmer | accordion + clarinet-style lament | balkan | organ, flute |
-| tango | piano + bandoneon-style formant | none | formant lead, piano, strings |
-| cumbia | guira shimmer, surf organ | cumbia | organ, flute, congas |
-| salsa | montuno e-piano, tumbao | salsa clave | e-piano, flute |
-| — new or hybrid | copy `examples/bgm-custom.scd` | | |
+| Style             | Feel                                     | Drums                 | Palette                                     |
+| ----------------- | ---------------------------------------- | --------------------- | ------------------------------------------- |
+| cinematic         | wide, patient, hopeful-melancholic       | none                  | cinematic pads, strings, music box, sub     |
+| epic_trailer      | braams, taiko, supersaw at the peak      | taiko                 | + supersaw lead                             |
+| orchestral_hybrid | strings + harp + piano, big hits         | taiko (half-time)     |                                             |
+| triumphant        | major-key brass theme                    | rock-taiko            | brass lead                                  |
+| uplifting         | bright modern pulse, corporate-explainer | four-on-floor         | plucks, saw lead                            |
+| synthwave         | neon, wobble bass, wide leads            | four-on-floor         |                                             |
+| techno            | dark drive                               | four-on-floor         | neon lead, wobble bass                      |
+| minimal_pulse     | restrained tension bed                   | four-on-floor         | shimmer pad, FM lead                        |
+| lofi              | warm swing, tape-ish, study-calm         | boom-bap              | e-piano, vibes                              |
+| ambient           | slow shimmer, no pulse                   | none                  | shimmer pads, voice pad                     |
+| jazz_lounge       | walking bass, brushed ride               | swing kit             | e-piano, vibes                              |
+| playful           | marimba bounce, glockenspiel             | backbeat              |                                             |
+| fantasy           | harp arpeggios, choir, wonder            | none                  | harp, glockenspiel, choir                   |
+| chiptune          | 8-bit bounce                             | backbeat              | pulse/chip voices                           |
+| tension           | pulse, dread, short releases             | half-time             |                                             |
+| horror            | dissonant cluster, no pulse              | none                  | hungarian-minor pads, bells                 |
+| waltz             | 3/4 music-box dance                      | none                  | music box, harp                             |
+| gamelan_dreams    | slendro-tuned ombak metallophones        | hand drums            | gamelan pairs, kalimba (microtuned)         |
+| maqam_lament      | hijaz-tuned ney-ish lament, drone bass   | none                  | flute lead, sitar, choir (microtuned)       |
+| celtic_myth       | bowed drones, tin-whistle flight         | djembe/woodblock      | bowed strings, flute                        |
+| post_rock         | wordless crescendo worship               | half-time + swells    | bowed swells into supersaw                  |
+| neon_city         | tape-warped vaporwave                    | slow boom-bap         | e-piano, vibes, FM lead                     |
+| industrial        | metal hits, formant aggression           | breakbeat             | grain stutter, dub bass                     |
+| cosmic_drift      | just-intonation cathedral granular       | none                  | grain shimmer, spectral shimmer, vocode pad |
+| tribal_epic       | taiko + djembe procession                | hand drums            | gamelan, choir, brass                       |
+| bossa_nova        | nylon strings on a warm evening          | bossa rim/shaker/ride | KS-string chords, flute                     |
+| crystal_cave      | glass-harp light, water drops            | none                  | glass harp, water drops, celesta            |
+| deep_ocean        | sub drone, whale-song sweeps             | none                  | grain pad, formant whale, spectral shimmer  |
+| retro_horror      | analog dread, theremin scream            | half-time             | theremin lead, bells                        |
+| trap              | 808 glide subs, hat rolls, dark shimmer  | trap (16th hats)      | 808 bass, FM lead, bells                    |
+| drill             | sliding 808s, sliding synths             | drill                 | grain stutter, FM lead                      |
+| afrobeats         | rolling marimba optimism                 | afrobeat rim/shaker   | marimba, flute                              |
+| amapiano          | log-drum bounce, organ chords            | amapiano              | log drum, e-piano, FM lead                  |
+| dancehall         | skanking digital roots                   | dembow                | plucks, FM lead                             |
+| reggaeton         | dembow heat                              | dembow                | marimba, FM lead                            |
+| moombahton        | slow-burn dembob synth storm             | dembow                | dub bass, supersaw                          |
+| disco_funk        | wah bass, open hats, strings             | disco                 | pluck bass, vibes, saw lead                 |
+| kpop              | punch-pop, strings under supersaw        | kpop                  | brass-tinged pop stack                      |
+| gospel            | organ + choir hymn swell                 | gospel + tambourine   | organ, choir, voice pad                     |
+| baroque           | meantone plucks and counterpoint         | none                  | pluck ensemble, flute                       |
+| ragtime           | swung piano rag                          | backbeat + swing      | piano, pluck bass                           |
+| western           | KS-string dust, whistle flute            | none                  | bowed strings, flute                        |
+| koto_japan        | slendro koto plucks, temple blocks       | hand drums            | plucks, taiko, woodblocks                   |
+| guzheng_china     | pentatonic harp glissandi                | none                  | harp arps, flute                            |
+| bollywood         | sitar/sitar over dhol tabla              | bhangra               | sitar, strings, dhol, tabla                 |
+| balkan_brass      | hungarian-minor brass circus             | balkan + tambourine   | brass leads                                 |
+| klezmer           | accordion + clarinet-style lament        | balkan                | organ, flute                                |
+| tango             | piano + bandoneon-style formant          | none                  | formant lead, piano, strings                |
+| cumbia            | guira shimmer, surf organ                | cumbia                | organ, flute, congas                        |
+| salsa             | montuno e-piano, tumbao                  | salsa clave           | e-piano, flute                              |
+| — new or hybrid   | copy `examples/bgm-custom.scd`           |                       |                                             |
 
 ### Microtuning and the reverb engine
 

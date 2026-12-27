@@ -17,7 +17,7 @@ on:
 jobs:
   publish:
     # The environment admits only main.
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'heygen-com/hyperframes' && github.ref == 'refs/heads/main'
     environment: mcp-registry
     runs-on: ubuntu-latest
     timeout-minutes: 10

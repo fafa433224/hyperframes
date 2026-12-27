@@ -15,9 +15,11 @@ function ffmpeg(args) {
 
 /** @param {string} file */
 export function probeDuration(file) {
-  const r = spawnSync("ffprobe", [
-    "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", file,
-  ], { encoding: "utf8" });
+  const r = spawnSync(
+    "ffprobe",
+    ["-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", file],
+    { encoding: "utf8" },
+  );
   const d = Number.parseFloat(String(r.stdout || "").trim());
   return Number.isFinite(d) ? d : null;
 }
@@ -33,9 +35,13 @@ export function probe(file, opts = {}) {
   const duration = probeDuration(file);
   if (duration === null) throw new Error(`cannot probe ${file} (ffprobe failed or not audio)`);
   const r = ffmpeg([
-    "-i", file,
-    "-af", `silencedetect=noise=${silenceThresh}dB:d=${silenceWindow},astats=measure_overall=Peak_level+RMS_level+DC_offset:measure_perchannel=none,ebur128=peak=true`,
-    "-f", "null", "-",
+    "-i",
+    file,
+    "-af",
+    `silencedetect=noise=${silenceThresh}dB:d=${silenceWindow},astats=measure_overall=Peak_level+RMS_level+DC_offset:measure_perchannel=none,ebur128=peak=true`,
+    "-f",
+    "null",
+    "-",
   ]);
   const text = (r.stderr || "") + (r.stdout || "");
   const grab = (re) => {
@@ -53,8 +59,9 @@ export function probe(file, opts = {}) {
   // NaN detection: only the real thing — astats reports "-nan" levels when the
   // audio itself contains NaN samples. (ffmpeg prints -inf/nan in ebur128
   // progress lines for ordinary digital silence; that is not an error.)
-  const hasNan = /(?:Peak|RMS|Crest|Flat) level dB:\s*-?nan/i.test(text)
-    || /Integrated loudness:\s*\n\s*I:\s*-?nan/i.test(text);
+  const hasNan =
+    /(?:Peak|RMS|Crest|Flat) level dB:\s*-?nan/i.test(text) ||
+    /Integrated loudness:\s*\n\s*I:\s*-?nan/i.test(text);
   return {
     file,
     duration,
@@ -80,15 +87,23 @@ export function probe(file, opts = {}) {
  *  tight against its picture. Returns the path written (may equal inPath). */
 export function trimTail(inPath, outPath, { keep = 0.35, threshold = -45 } = {}) {
   const r = ffmpeg([
-    "-y", "-i", inPath,
+    "-y",
+    "-i",
+    inPath,
     "-af",
     `areverse,silenceremove=start_periods=1:start_threshold=${threshold}dB:start_silence=${Math.max(0, keep - 0.05).toFixed(2)},areverse`,
-    "-c:a", "pcm_f32le", outPath,
+    "-c:a",
+    "pcm_f32le",
+    outPath,
   ]);
-  if (r.status !== 0) throw new Error("ffmpeg trim failed: " + (r.stderr || "").split("\n").slice(-3).join(" "));
+  if (r.status !== 0)
+    throw new Error("ffmpeg trim failed: " + (r.stderr || "").split("\n").slice(-3).join(" "));
   const before = probeDuration(inPath);
   const after = probeDuration(outPath);
-  return { path: outPath, trimmed: before !== null && after !== null && after < before - 0.05 ? before - after : 0 };
+  return {
+    path: outPath,
+    trimmed: before !== null && after !== null && after < before - 0.05 ? before - after : 0,
+  };
 }
 
 /**
@@ -109,7 +124,13 @@ export function normalize(inPath, outPath, opts = {}) {
   if (pre.lufs === null) throw new Error("cannot measure loudness of " + inPath);
   // pass 1: measure
   const m1 = ffmpeg([
-    "-i", inPath, "-af", `loudnorm=I=${lufs}:TP=${tp}:LRA=11:print_format=json`, "-f", "null", "-",
+    "-i",
+    inPath,
+    "-af",
+    `loudnorm=I=${lufs}:TP=${tp}:LRA=11:print_format=json`,
+    "-f",
+    "null",
+    "-",
   ]);
   const jm = /[\s\S]*\{[\s\S]*\}/.exec(m1.stderr || "");
   let measured = null;
@@ -123,8 +144,8 @@ export function normalize(inPath, outPath, opts = {}) {
   // very short or near-silent material measures -inf: linear mode would blow up.
   // Fall back to dynamic single-pass for those.
   const inputI = Number(measured.input_i);
-  const usable = Number.isFinite(inputI) && inputI > -70
-    && Number.isFinite(Number(measured.input_tp));
+  const usable =
+    Number.isFinite(inputI) && inputI > -70 && Number.isFinite(Number(measured.input_tp));
   if (!usable) measured = null;
 
   /** run the apply filter chain; @param {number} [extraGain] corrective
@@ -148,11 +169,22 @@ export function normalize(inPath, outPath, opts = {}) {
     const limit = Math.pow(10, tp / 20) * 0.985;
     filters.push(`alimiter=limit=${limit.toFixed(5)}:level=false:attack=1:release=20`);
     const r = ffmpeg([
-      "-y", "-i", inPath, "-af", filters.join(","),
+      "-y",
+      "-i",
+      inPath,
+      "-af",
+      filters.join(","),
       ...(opts.exact ? ["-t", String(opts.exact)] : []),
-      "-ar", "48000", "-c:a", "pcm_s16le", outPath,
+      "-ar",
+      "48000",
+      "-c:a",
+      "pcm_s16le",
+      outPath,
     ]);
-    if (r.status !== 0) throw new Error("ffmpeg normalize failed: " + (r.stderr || "").split("\n").slice(-4).join(" "));
+    if (r.status !== 0)
+      throw new Error(
+        "ffmpeg normalize failed: " + (r.stderr || "").split("\n").slice(-4).join(" "),
+      );
   };
 
   apply(0);
@@ -197,10 +229,10 @@ function hasFilter(name) {
  *          fadeIn?: number, fadeOut?: number, pad?: number}} opts
  */
 export function mixVoice(voicePath, bedPath, outPath, opts = {}) {
-  const duck = opts.duck ?? 6;           // dB the bed dips under speech
-  const lufs = opts.lufs ?? -14;         // final mix loudness
+  const duck = opts.duck ?? 6; // dB the bed dips under speech
+  const lufs = opts.lufs ?? -14; // final mix loudness
   const tp = opts.tp ?? -1.5;
-  const pad = opts.pad ?? 0.12;           // lead-in silence before the voice
+  const pad = opts.pad ?? 0.12; // lead-in silence before the voice
   if (!existsSync(voicePath)) throw new Error(`no voice file at ${voicePath}`);
   if (!existsSync(bedPath)) throw new Error(`no bed file at ${bedPath}`);
 
@@ -216,24 +248,36 @@ export function mixVoice(voicePath, bedPath, outPath, opts = {}) {
   // pad the voice to the bed's length so amix keeps the bed's timeline
   const bedDur = probeDuration(bedPath) ?? 0;
   const padPart = `adelay=${Math.round(pad * 1000)}|${Math.round(pad * 1000)}`;
-  const voicePart = bedDur > 0
-    ? `${padPart},${voiceChain},apad=whole_dur=${bedDur.toFixed(3)}`
-    : `${padPart},${voiceChain},apad`;
+  const voicePart =
+    bedDur > 0
+      ? `${padPart},${voiceChain},apad=whole_dur=${bedDur.toFixed(3)}`
+      : `${padPart},${voiceChain},apad`;
 
   // sidechain ducking: the bed compresses while the voice speaks.
   const ratio = Math.max(2, Math.min(20, duck));
-  const mkGraph = (amixTail) => [
-    `[0:a]${voicePart}[voice];`,
-    `[1:a]anull[bedraw];`,
-    `[bedraw][voice]sidechaincompress=threshold=0.05:ratio=${ratio}:attack=8:release=400:makeup=1:link=average[bed];`,
-    `[voice][bed]${amixTail}`,
-  ].join("");
+  const mkGraph = (amixTail) =>
+    [
+      `[0:a]${voicePart}[voice];`,
+      `[1:a]anull[bedraw];`,
+      `[bedraw][voice]sidechaincompress=threshold=0.05:ratio=${ratio}:attack=8:release=400:makeup=1:link=average[bed];`,
+      `[voice][bed]${amixTail}`,
+    ].join("");
   const tmp = `${outPath}.mix.wav`;
-  const run = (graph) => ffmpeg([
-    "-y", "-i", voicePath, "-i", bedPath,
-    "-filter_complex", graph,
-    "-map", "[mix]", "-c:a", "pcm_f32le", tmp,
-  ]);
+  const run = (graph) =>
+    ffmpeg([
+      "-y",
+      "-i",
+      voicePath,
+      "-i",
+      bedPath,
+      "-filter_complex",
+      graph,
+      "-map",
+      "[mix]",
+      "-c:a",
+      "pcm_f32le",
+      tmp,
+    ]);
   let r1 = run(mkGraph("amix=inputs=2:duration=longest:dropout_transition=0:normalize=0[mix]"));
   if (r1.status !== 0) {
     // older ffmpeg without amix normalize option
@@ -243,7 +287,14 @@ export function mixVoice(voicePath, bedPath, outPath, opts = {}) {
     }
   }
   // master the mix to spec (reuse the verified normalizer), then land it
-  const out = normalize(tmp, outPath, { lufs, tp, fadeIn: opts.fadeIn ?? 0, fadeOut: opts.fadeOut ?? 0 });
-  try { unlinkSync(tmp); } catch {}
+  const out = normalize(tmp, outPath, {
+    lufs,
+    tp,
+    fadeIn: opts.fadeIn ?? 0,
+    fadeOut: opts.fadeOut ?? 0,
+  });
+  try {
+    unlinkSync(tmp);
+  } catch {}
   return out;
 }

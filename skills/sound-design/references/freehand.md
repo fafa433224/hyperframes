@@ -1,6 +1,6 @@
 # Freehand: making any sound, not just picking presets
 
-**The presets are a starting point, not a cage.** The engine renders *SuperCollider* —
+**The presets are a starting point, not a cage.** The engine renders _SuperCollider_ —
 the same language synthesis researchers use. A preset name is one line of code away
 from being rebuilt, bent, or replaced entirely. This page is the proof, with
 runnable examples.
@@ -115,7 +115,7 @@ recorded formulas — can become a buffer and be played, granulated or convolved
 
 **Custom UGen plugins** — sc3-plugins and mi-UGens ship with the engine; when
 present, their UGens are usable directly in `def_` definitions (MdaPiano,
-Greyhole, DWG*, MiBraids, ...).
+Greyhole, DWG\*, MiBraids, ...).
 
 ## Guardrails (what still protects you)
 
@@ -132,7 +132,7 @@ Greyhole, DWG*, MiBraids, ...).
   weather, machines, story beats, and 50 scored music styles.
 - **Freehand** is for the sound that doesn't exist yet — a signature motif,
   a hero sound with a specific texture, a toy instrument that carries the
-  video's identity. When a video needs to sound like *itself*, build it here.
+  video's identity. When a video needs to sound like _itself_, build it here.
 
 Start from `examples/` (every file runs as-is), and read
 `references/synthesis.md` for the full HFScore API.

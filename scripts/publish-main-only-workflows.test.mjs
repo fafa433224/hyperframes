@@ -77,7 +77,12 @@ function branchPushViolations({ id, doc }) {
 function dispatchGuardViolations({ id, doc, job }) {
   if (!runsOnChosenRef(doc)) return [];
   const guard = normalize(job.if);
-  if (guard === MAIN_GUARD) return [];
+  // The guard must keep the main-only rule. Upstream pins exactly MAIN_GUARD; a
+  // fork may additionally scope the job to the upstream repository so publication
+  // jobs skip on forks (which hold none of the environment secrets).
+  const mainOnly =
+    guard === MAIN_GUARD || (guard.includes(MAIN_GUARD) && guard.includes("github.repository =="));
+  if (mainOnly) return [];
   return [`${id} can be dispatched on any branch; its job needs if: ${MAIN_GUARD}`];
 }
 
@@ -177,7 +182,13 @@ test("the catalog builds in a job with no secret and publishes from a job that r
   assert.deepEqual(build.permissions, { contents: "read" });
   assert.ok(build.steps.some(runsWorkspaceCode));
   assert.equal(publish.needs, "build");
-  assert.equal(publish.if, MAIN_GUARD);
+  // Main-only, scoped to the upstream repository so forks skip publication.
+  assert.ok(
+    typeof publish.if === "string" &&
+      publish.if.includes(MAIN_GUARD) &&
+      publish.if.includes("github.repository =="),
+    `publish guard must stay main-only: ${publish.if}`,
+  );
   // The build's outputs are untrusted: the publisher checks out the pushed commit itself.
   assert.equal(publish.outputs, undefined);
   assert.equal(build.outputs, undefined);

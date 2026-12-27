@@ -45,8 +45,16 @@ function readJson(file) {
 export function layoutFromPrefix(prefix, extra = {}) {
   const p = prefix.replace(/\/+$/, "");
   const candidates = [
-    { sclang: join(p, "bin", "sclang"), scsynth: join(p, "bin", "scsynth"), lib: join(p, "share", "SuperCollider") },
-    { sclang: join(p, "usr", "bin", "sclang"), scsynth: join(p, "usr", "bin", "scsynth"), lib: join(p, "usr", "share", "SuperCollider") },
+    {
+      sclang: join(p, "bin", "sclang"),
+      scsynth: join(p, "bin", "scsynth"),
+      lib: join(p, "share", "SuperCollider"),
+    },
+    {
+      sclang: join(p, "usr", "bin", "sclang"),
+      scsynth: join(p, "usr", "bin", "scsynth"),
+      lib: join(p, "usr", "share", "SuperCollider"),
+    },
     // macOS app bundle layout
     {
       sclang: join(p, "Contents", "MacOS", "sclang"),
@@ -74,7 +82,15 @@ export function layoutFromPrefix(prefix, extra = {}) {
         join(p, "lib"),
         join(p, "lib", "x86_64-linux-gnu"),
       ].filter((d) => existsSync(d));
-      const webEngine = join(p, "usr", "lib", "x86_64-linux-gnu", "qt5", "libexec", "QtWebEngineProcess");
+      const webEngine = join(
+        p,
+        "usr",
+        "lib",
+        "x86_64-linux-gnu",
+        "qt5",
+        "libexec",
+        "QtWebEngineProcess",
+      );
       env = {
         LD_LIBRARY_PATH: libDirs.join(":"),
         QT_QPA_PLATFORM: "offscreen",
@@ -177,9 +193,9 @@ export function userExtensions() {
   const home = process.env.HOME || process.env.USERPROFILE || "";
   if (!home) return "";
   const candidates = [
-    join(home, ".local", "share", "SuperCollider", "Extensions"),                       // Linux
-    join(home, "Library", "Application Support", "SuperCollider", "Extensions"),        // macOS
-    join(home, "AppData", "Local", "SuperCollider", "Extensions"),                      // Windows
+    join(home, ".local", "share", "SuperCollider", "Extensions"), // Linux
+    join(home, "Library", "Application Support", "SuperCollider", "Extensions"), // macOS
+    join(home, "AppData", "Local", "SuperCollider", "Extensions"), // Windows
   ];
   return candidates.find((d) => existsSync(d)) || "";
 }

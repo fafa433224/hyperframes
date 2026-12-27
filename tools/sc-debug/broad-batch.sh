@@ -2,7 +2,7 @@
 # broad batch render across the whole expanded library — every new SFX family,
 # every new BGM style, plus the classic presets, all through the quality gates.
 set -uo pipefail
-cd /home/z/my-project/hyperframes/skills/sound-design || exit 1
+cd "1001 1001dirname "$0")/../../skills/sound-design" || exit 1
 OUT=/tmp/hf-batch
 mkdir -p "$OUT"
 pass=0; fail=0; failed=()

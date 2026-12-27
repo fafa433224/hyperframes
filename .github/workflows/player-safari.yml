@@ -30,7 +30,7 @@ on:
 concurrency:
   # Each dispatch is its own group: the runs of one proof go side by side instead of cancelling each other.
   group: player-safari-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   changes:

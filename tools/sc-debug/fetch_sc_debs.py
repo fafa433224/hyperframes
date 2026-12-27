@@ -14,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 INDEX = "/tmp/trixie-pkgs.gz"
 MIRROR = "http://deb.debian.org/debian"
 OUT_DEBS = "/tmp/sc-debs"
-PREFIX = "/home/z/sc-root"
+PREFIX = os.environ.get("SC_ROOT", os.path.expanduser("~/sc-root"))
 SEEDS = [
     "supercollider-common",
     "supercollider-language",

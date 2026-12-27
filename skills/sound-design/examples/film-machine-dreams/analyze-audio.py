@@ -13,11 +13,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
+# every platform; say so rather than depending on the console's code page. Carry
+# `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
+# stderr "backslashreplace" so the diagnostic path can never itself raise.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors=_stream.errors)
+
+
 import numpy as np
 import soundfile as sf
 
-AUDIO = Path("/home/z/my-project/video-dream/final-audio.wav")
-OUT = Path("/home/z/my-project/video-dream/analysis.json")
+AUDIO = Path(__file__).resolve().parent / "final-audio.wav"
+OUT = Path(__file__).resolve().parent / "analysis.json"
 FPS = 30
 TOTAL = 180.0
 
@@ -79,7 +88,7 @@ def main() -> int:
         "treb": [round(x, 3) for x in treb],
         "beats": beats,
     }
-    OUT.write_text(json.dumps(payload, separators=(",", ":")))
+    OUT.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     print(f"analysis: {n} frames, {len(beats)} beats, rms peak {peak:.3f}")
     print(f"bands @ t=85s: rms={rms_n[85*FPS]:.2f} bass={bass[85*FPS]:.2f} mid={mid[85*FPS]:.2f}")
     return 0

@@ -33,7 +33,7 @@ on:
 concurrency:
   group: windows-render-${{ github.ref }}
   # A body or title edit queues behind running checks instead of cancelling them.
-  cancel-in-progress: ${{ github.event.action != 'edited' || github.event.changes.base != null }}
+  cancel-in-progress: false
 
 jobs:
   changes:

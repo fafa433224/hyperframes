@@ -23,6 +23,15 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
+# Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
+# every platform; say so rather than depending on the console's code page. Carry
+# `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
+# stderr "backslashreplace" so the diagnostic path can never itself raise.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors=_stream.errors)
+
+
 HOME = os.path.expanduser("~")
 DEFAULT_DEST = os.path.join(HOME, ".local", "share", "hyperframes", "sc")
 MARKER = os.path.join(HOME, ".local", "share", "hyperframes", "sc-install.json")
@@ -43,7 +52,7 @@ def distro_info():
     """(is_debian_family, id, codename) from /etc/os-release."""
     info = {}
     try:
-        with open("/etc/os-release") as f:
+        with open("/etc/os-release", encoding="utf-8") as f:
             for line in f:
                 if "=" in line:
                     k, v = line.split("=", 1)
@@ -77,7 +86,7 @@ def load_indexes(codename, dist_id):
                 print(f"  (unavailable, skipping)")
                 continue
         try:
-            with gzip.open(dest, "rt", errors="replace") as f:
+            with gzip.open(dest, "rt", encoding="utf-8", errors="replace") as f:
                 data = f.read()
         except OSError:
             continue
@@ -199,7 +208,7 @@ def apply_prefix_fixes(prefix):
         if not os.path.isdir(b):
             continue
         if os.path.exists(os.path.join(b, "sclang")):
-            with open(os.path.join(b, "qt.conf"), "w") as f:
+            with open(os.path.join(b, "qt.conf"), "w", encoding="utf-8") as f:
                 f.write(
                     "[Paths]\n"
                     f"Prefix = {prefix}/usr\n"
@@ -250,7 +259,7 @@ def write_marker(prefix, todo):
         "note": "headless SuperCollider extracted by the hyperframes sound-design skill",
     }
     os.makedirs(os.path.dirname(MARKER), exist_ok=True)
-    with open(MARKER, "w") as f:
+    with open(MARKER, "w", encoding="utf-8") as f:
         json.dump(marker, f, indent=2)
     print(f"marker: {MARKER}")
 

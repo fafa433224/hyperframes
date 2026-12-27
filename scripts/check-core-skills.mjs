@@ -34,8 +34,11 @@ export const CORE_SKILLS = {
   "remotion-to-hyperframes": 5536,
   "reverse-any-video": 5536,
   "style-sampling": 5536,
-  // +1200 B of slack over the 3.4 KB entry for the composition table growing with the catalog.
-  "sound-design": 4600,
+  // +1536 B for the command table (11 routes: sfx/bgm/show/mix/freehand/render/batch/normalize/
+  // presets/selftest/doctor) and the audio contract section (gating, onset honesty, mastering),
+  // which the entry needs so an agent picks the right route before opening references/.
+  // +512 B of slack for preset counts growing with the catalog.
+  "sound-design": 7168,
   // Community skills load only when named, so they carry no entry budget (null). A null entry also
   // skips the path check; this one names files of the project it builds (`compositions/…`).
   // The description cap, beacon and launcher line still apply.

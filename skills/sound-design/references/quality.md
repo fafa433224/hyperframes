@@ -2,12 +2,12 @@
 
 ## What every file carries
 
-| Render | Default target | True peak | Notes |
-| --- | --- | --- | --- |
-| `sfx` | -18 LUFS | -1.5 dBTP | one-shots trimmed tight; textures fill `--duration` |
-| `bgm` | -16 LUFS | -1.5 dBTP | bed level; under voice at ~0.14 volume |
-| `show` | -14 LUFS | -1.5 dBTP | full mix for a silent film |
-| `normalize` | -14 LUFS | -1.5 dBTP | any file, any source |
+| Render      | Default target | True peak | Notes                                               |
+| ----------- | -------------- | --------- | --------------------------------------------------- |
+| `sfx`       | -18 LUFS       | -1.5 dBTP | one-shots trimmed tight; textures fill `--duration` |
+| `bgm`       | -16 LUFS       | -1.5 dBTP | bed level; under voice at ~0.14 volume              |
+| `show`      | -14 LUFS       | -1.5 dBTP | full mix for a silent film                          |
+| `normalize` | -14 LUFS       | -1.5 dBTP | any file, any source                                |
 
 `--lufs` and `--tp` override; the master is two-pass EBU R128 (linear mode — the sound does not change character, only level).
 

@@ -47,9 +47,9 @@ available for custom patches (see `references/freehand.md`); the pure-class
 quarks compile on SC 3.13 and deploy with `install-quarks` (below).
 
 ```bash
-bash scripts/install-quarks.sh   # ATK classes + kernels + Vowel/Feedback/BatLib/MathLib
-bash scripts/build-plugins.sh    # optional: compile sc3-plugins + mi-UGens from source
-bash scripts/install-tts.sh      # optional: the Kokoro voice (Kokoro-82M ONNX int8)
+bash <SKILL_DIR>/scripts/install-quarks.sh   # ATK classes + kernels + Vowel/Feedback/BatLib/MathLib
+bash <SKILL_DIR>/scripts/build-plugins.sh    # optional: compile sc3-plugins + mi-UGens from source
+bash <SKILL_DIR>/scripts/install-tts.sh      # optional: the Kokoro voice (Kokoro-82M ONNX int8)
 ```
 
 - **Kokoro TTS**: `pip install --user kokoro-onnx` + 142 MB of models into
@@ -74,12 +74,12 @@ never two different arrangements.
 
 ## Troubleshooting
 
-| Symptom | Fix |
-| --- | --- |
-| `SuperCollider not found` | `install`, or set `HF_SC_PREFIX`, or put sclang on PATH; `doctor` prints what it sees |
-| `sclang produced no score` | a patch error — the quoted ERROR lines name it; most are the sclang precedence rule (`(x < y) and: { }`) |
+| Symptom                                   | Fix                                                                                                            |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `SuperCollider not found`                 | `install`, or set `HF_SC_PREFIX`, or put sclang on PATH; `doctor` prints what it sees                          |
+| `sclang produced no score`                | a patch error — the quoted ERROR lines name it; most are the sclang precedence rule (`(x < y) and: { }`)       |
 | `render failed quality gate: silence gap` | a texture asked for gaps (intended?) — see TEXTURE_PRESETS in the CLI; or events never crossed the -45 dB gate |
-| `UGen ... not installed` | scsynth ran without the plugins dir — set `-U` is automatic; check `doctor`'s `plugins` field |
-| `ffmpeg` missing | install FFmpeg — only render and normalize need it |
-| Slow first render | the class library compiles once per process (~5 s); every later render is fast |
-| Wrong pitch for a key | `root` is a frequency: A2 110, C3 130.8, C4 261.6, F#3 185 |
+| `UGen ... not installed`                  | scsynth ran without the plugins dir — set `-U` is automatic; check `doctor`'s `plugins` field                  |
+| `ffmpeg` missing                          | install FFmpeg — only render and normalize need it                                                             |
+| Slow first render                         | the class library compiles once per process (~5 s); every later render is fast                                 |
+| Wrong pitch for a key                     | `root` is a frequency: A2 110, C3 130.8, C4 261.6, F#3 185                                                     |

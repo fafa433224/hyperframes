@@ -35,6 +35,15 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
+# Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
+# every platform; say so rather than depending on the console's code page. Carry
+# `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
+# stderr "backslashreplace" so the diagnostic path can never itself raise.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors=_stream.errors)
+
+
 MODELS = {
     # the int8 ONNX build of Kokoro v1.0 — 114 MB, CPU-friendly, low-end target
     "model": ("kokoro-v1.0.int8.onnx",

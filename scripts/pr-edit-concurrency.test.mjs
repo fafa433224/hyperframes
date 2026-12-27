@@ -9,10 +9,11 @@ const workflows = readdirSync(workflowsDir)
   .filter((file) => file.endsWith(".yml"))
   .map((file) => ({ file, config: parse(readFileSync(join(workflowsDir, file), "utf8")) }));
 
-// A body or title edit must not cancel in-flight code checks: the cancelled run's
-// fail-closed `Test` stays red on the PR. Only a push or a base change cancels.
-const CANCEL_UNLESS_PLAIN_EDIT =
-  "${{ github.event.action != 'edited' || github.event.changes.base != null }}";
+// This fork never cancels an in-flight run: a newer push queues behind the running
+// one instead of cancelling it (the shared group keeps only the newest pending run).
+// The upstream expression — cancel on push, queue on a plain body/title edit — was
+// changed so rapid commits to main cannot leave red cancelled checks behind.
+const NEVER_CANCEL = false;
 // Reads the PR body itself, so the newest edit should replace an older run.
 const BODY_WORKFLOWS = new Set(["pr-captures.yml"]);
 
@@ -31,7 +32,7 @@ test("the workflows that re-run on a PR edit are known", () => {
 
 for (const { file, config } of editedWorkflows) {
   if (BODY_WORKFLOWS.has(file)) continue;
-  test(`${file}: a body or title edit does not cancel its running checks`, () => {
-    assert.equal(config.concurrency?.["cancel-in-progress"], CANCEL_UNLESS_PLAIN_EDIT);
+  test(`${file}: never cancels an in-flight run, including on a body or title edit`, () => {
+    assert.equal(config.concurrency?.["cancel-in-progress"], NEVER_CANCEL);
   });
 }

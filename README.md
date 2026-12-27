@@ -41,6 +41,51 @@ HyperFrames is HeyGen's AI video editor for people and agents. Describe a video,
 
 Underneath, HyperFrames is a free, open-source framework (Apache 2.0) for turning HTML, CSS, JavaScript, media and seekable animations into deterministic MP4 videos. Use it locally with the CLI, from AI coding agents like Claude Code, Codex and Cursor with skills, or as the rendering core behind hosted authoring workflows. No React required.
 
+> [!NOTE]
+> **This fork** adds one thing to upstream HyperFrames and keeps everything else stock: the **`/sound-design` skill** — music, sound effects and voice written as pure code, rendered offline by headless SuperCollider, mastered to EBU R128. No AI audio generation, no samples, no licensing: the same command renders the same audio forever.
+>
+> | In the box              | Details                                                                                        |
+> | ----------------------- | ---------------------------------------------------------------------------------------------- |
+> | 230+ SFX presets        | whoosh, impacts, UI ticks, cities, weather, foley, machines, crowds — `hf-sc.mjs sfx NAME`     |
+> | 50 scored BGM styles    | trap, drill, amapiano, lofi, tango, gamelan, baroque… story-aware beds — `hf-sc.mjs bgm STYLE` |
+> | Full soundtracks        | one file: bed + timed cues + voice-over bus with auto-ducking — `hf-sc.mjs show` / `mix`       |
+> | Kokoro TTS (CPU)        | 100+ voices, 8 character FX (giant, robot, radio…), no GPU, no network — `hf-tts.py`           |
+> | Freehand synthesis      | any SuperCollider patch, custom instruments, 10 vendored quark/plugin sources in `external/`   |
+> | Any agent, any language | plain CLI + `--json`; Python bindings in `bindings/python/hf_sc.py`                            |
+>
+> Docs live in [`skills/sound-design/`](skills/sound-design) — start at its `SKILL.md`, then `references/install.md`, `references/agents.md` and the runnable film example in `examples/film-machine-dreams/`.
+
+## Install this fork on Linux
+
+Upstream's published `hyperframes` npm package does not carry the fork's skill, so install from this repo. Requirements: Node.js 22.19+, FFmpeg (`sudo apt install ffmpeg`), and git.
+
+```bash
+git clone https://github.com/fafa433224/hyperframes.git
+cd hyperframes
+git submodule update --init --recursive      # optional quark/plugin sources (external/)
+
+# 1) give your coding agent the skills (Claude Code shown; Codex analogous)
+claude plugin marketplace add fafa433224/hyperframes
+claude plugin install hyperframes@hyperframes
+
+# 2) install the audio engine (headless SuperCollider; apt needs sudo)
+node skills/sound-design/scripts/hf-sc.mjs install          # or: install --user (no root)
+node skills/sound-design/scripts/hf-sc.mjs selftest         # end-to-end check (~30 s)
+
+# 3) optional extras
+bash skills/sound-design/scripts/install-quarks.sh          # ATK, Vowel, Feedback, BatLib, MathLib
+bash skills/sound-design/scripts/install-tts.sh             # Kokoro voice (142 MB, pure CPU)
+```
+
+No agent? Use it as a plain CLI: `node skills/sound-design/scripts/hf-sc.mjs doctor`, then `sfx`, `bgm`, `show`, `mix`, `freehand`, `presets`. Works from Python: `from hf_sc import SoundDesign` (see `bindings/python/`).
+
+## Housekeeping in this fork (Dec 2026)
+
+- The experimental **50-reel "CompoundDaily" factory, its rendered films, videos and production logs were removed completely — including from git history** — so a fresh clone is fast and lean again. The sound-design skill and its example film sources stay.
+- **CI is green again**: formatting (oxfmt), lint, skill lints, typecheck and the skills test suite all pass locally before every push; the failing checks that came with the factory commits are fixed.
+- **No run is auto-cancelled anymore**: every workflow now uses `cancel-in-progress: false`, so pushing new commits queues runs instead of cancelling older ones.
+- HeyGen-internal publication workflows (npm catalog publish, ClawHub sync, MCP registry) skip cleanly on this fork — they need secrets only the upstream repo holds.
+
 ## Four ways to use it
 
 |                                        | Best for                                                                                                                                                                  | Start                                                                                                                                                                                                      |
@@ -77,7 +122,7 @@ Click any clip to watch it with sound.
 | Docs-to-video and site-tour explainers                                                                                    | Give your agent the document or link                                                                                                                  |
 | Motion graphics with code instead of After Effects, reusable in automated content pipelines                               | The CLI, cloud render or AWS Lambda                                                                                                                   |
 | Decks with presenter mode                                                                                                 | [`/slideshow`](skills/slideshow)                                                                                                                      |
-| Music and sound effects from code, no AI generation, no licensing                                                          | [`/sound-design`](skills/sound-design)                                                                                                                |
+| Music and sound effects from code, no AI generation, no licensing                                                         | [`/sound-design`](skills/sound-design)                                                                                                                |
 | Motion from a Figma file                                                                                                  | [`/figma`](skills/figma)                                                                                                                              |
 | A Remotion project, ported                                                                                                | [`/remotion-to-hyperframes`](skills/remotion-to-hyperframes)                                                                                          |
 
@@ -179,7 +224,7 @@ The **core set** below is what `npx hyperframes skills update` installs and what
 | `/media-use`            | Get or make any media for a video — music, sound effects, images, icons, logos, voiceover, avatar and generated video, transcripts, cutouts, colour grades and looks — with HeyGen or free local tools, and mix placed audio. Also for footage that looks dark, flat or dull.                       |
 | `/reverse-any-video`    | Rebuilding any video file as an editable HyperFrames project (motion graphics, talking heads, live action, AI-generated footage), checked frame by frame against the original.                                                                                                                      |
 | `/style-sampling`       | Making a new episode on your topic in one of five proven styles: Collage Explainer, Finance Explainer, Animated Science Explainer, 3D Brand Explainer, 3D True Crime.                                                                                                                               |
-| `/sound-design`         | Music and sound effects as pure code with headless SuperCollider — 100+ SFX presets, scored BGM styles that follow the story, custom patches, automatic loudness mastering. Deterministic, offline, licence-free.                                                                                                                                                     |
+| `/sound-design`         | Music and sound effects as pure code with headless SuperCollider — 100+ SFX presets, scored BGM styles that follow the story, custom patches, automatic loudness mastering. Deterministic, offline, licence-free.                                                                                   |
 
 ### On demand
 

@@ -15,9 +15,19 @@ import subprocess
 import sys
 from pathlib import Path
 
-os.environ.setdefault("HF_TTS_DIR", "/home/z/my-project/.tts-models")
-TTS = Path("/home/z/my-project/hyperframes/skills/sound-design/scripts/tts/hf-tts.py")
-OUT = Path("/home/z/my-project/video-dream/narration")
+# Windows sizes stdio to the ANSI code page (cp1252). These scripts emit UTF-8 on
+# every platform; say so rather than depending on the console's code page. Carry
+# `errors` across: reconfigure() resets it to "strict", and CPython deliberately gives
+# stderr "backslashreplace" so the diagnostic path can never itself raise.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors=_stream.errors)
+
+
+HERE = Path(__file__).resolve().parent
+os.environ.setdefault("HF_TTS_DIR", str(Path.home() / ".tts-models"))
+TTS = HERE.parent.parent / "scripts" / "tts" / "hf-tts.py"
+OUT = HERE / "narration"
 OUT.mkdir(parents=True, exist_ok=True)
 TOTAL = 180.0
 
@@ -122,7 +132,7 @@ def main() -> int:
     dur = probe_dur(voice_track)
     print(f"\nvoice track: {voice_track} ({dur:.1f}s)")
 
-    (OUT / "timeline.json").write_text(json.dumps(timeline, indent=2))
+    (OUT / "timeline.json").write_text(json.dumps(timeline, indent=2, encoding="utf-8"))
     print(f"timeline: {OUT/'timeline.json'} ({len(timeline)} lines, last ends {cursor:.1f}s)")
     return 0
 
